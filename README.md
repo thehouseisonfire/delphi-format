@@ -195,20 +195,20 @@ Each preservation option defaults to `False`. To adapt an existing configuration
 | `Align` | `PreserveAssignmentAlignment` | Keeps existing groups of consecutive assignments that share an operator column. Ordinary assignment spacing still follows the spacing settings. |
 | `Comments` | `PreserveCommentText` | Keeps empty comments, tabs inside comments, and the original line endings inside multiline comments. |
 
-`PreserveLineBreaks` supersedes `WhenRebreakLines`, `RemoveExpressionReturns`, `RemoveProcedureDefReturns`, and the other clarify line-breaking settings. `PreserveFileFormat` takes precedence over `ReturnChars`, and `PreserveAssignmentAlignment` takes precedence over `AlignAssign`.
+`PreserveLineBreaks` skips clarify line breaking and source transformations, including uses sorting and adding or removing `begin`/`end` blocks. `PreserveFileFormat` takes precedence over `ReturnChars`, and `PreserveAssignmentAlignment` takes precedence over `AlignAssign`.
 
-The profile disables capitalization, conditional preprocessing, and uses sorting. When adapting an existing configuration, also disable any find-and-replace, capitalization, or source transformation settings whose changes you want to avoid.
+The profile disables capitalization and conditional preprocessing. With capitalization disabled, built-in types keep their original spelling, including `String` and `string`.
 
 BOM-less input is handled as bytes without guessing a code page. Files with UTF-16 or UTF-32 BOMs, invalid BOM-marked UTF-8, NUL bytes, mixed line endings, or CR-only endings fail before output is written.
 
 ### Build and run the regression tests on Linux
 
 ```sh
-unit_dir=$(mktemp -d)
-(cd App && fpc pascal_format.dpr -Mobjfpc -Schi -CX -O3 -XXs -B \
-  -Fi../Include -Fu../lazutils -FU"$unit_dir" -FE.. -opascal-format)
+bash build.sh
 python3 -B -m unittest discover -s tests -v
 ```
+
+The build script compiles into a fresh unit directory so stale FPC units cannot override the project sources.
 
 ## Demo
 

@@ -39,20 +39,20 @@ class ConservativeFormattingTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
         return result
 
-    def check_fixture(self, name, encoding="utf-8", newline="\n", bom=b""):
+    def check_fixture(self, name, encoding="utf-8", newline="\n", bom=b"", *, config=CONFIG):
         source, expected = (
             bom + fixture(name, kind).replace("\n", newline).encode(encoding)
             for kind in ("input", "expected")
         )
         self.source.write_bytes(source)
-        self.run_formatter("-out", self.output)
+        self.run_formatter("-out", self.output, config=config)
         self.assertEqual(self.source.read_bytes(), source)
         self.assertEqual(self.output.read_bytes(), expected)
 
-        self.run_formatter("-inplace")
+        self.run_formatter("-inplace", config=config)
         self.assertEqual(self.source.read_bytes(), expected)
         formatted_stat = self.source.stat()
-        self.run_formatter("-inplace")
+        self.run_formatter("-inplace", config=config)
         self.assertEqual(self.source.read_bytes(), expected)
         self.assertEqual(self.source.stat().st_mtime_ns, formatted_stat.st_mtime_ns)
 
@@ -61,6 +61,37 @@ class ConservativeFormattingTests(unittest.TestCase):
 
     def test_assignment_alignment_and_if_else_chain(self):
         self.check_fixture("layout")
+
+    def test_inline_chained_conditionals_keep_their_lines_and_case(self):
+        self.check_fixture("chained_conditionals")
+
+    def test_line_layout_of_conditionals_loops_and_handlers(self):
+        self.check_fixture("control_flow")
+
+    def test_line_preservation_overrides_source_transformations(self):
+        config = ElementTree.parse(CONFIG)
+        root = config.getroot()
+        transforms = root.find("Transform")
+        ElementTree.SubElement(transforms, "BeginEndStyle").text = "2"
+        ElementTree.SubElement(transforms, "SortUsesProgram").text = "True"
+        ElementTree.SubElement(transforms, "SortUsesBreakOnReturn").text = "False"
+        root.find("Comments/PreserveCommentText").text = "False"
+        config_path = self.work / "format.cfg"
+        config.write(config_path)
+
+        self.check_fixture("control_flow", newline="\r\n", config=config_path)
+
+    def test_built_in_type_casing_can_be_enabled_explicitly(self):
+        config = ElementTree.parse(CONFIG)
+        caps = config.getroot().find("Capitalisation")
+        caps.find("Enabled").text = "True"
+        ElementTree.SubElement(caps, "Types").text = "1"
+        config_path = self.work / "format.cfg"
+        config.write(config_path)
+
+        self.source.write_bytes(b"program Caps;\nvar Text: String;\nbegin\nend.\n")
+        self.run_formatter("-inplace", config=config_path)
+        self.assertEqual(self.source.read_bytes(), b"program Caps;\nvar Text: string;\nbegin\nend.\n")
 
     def test_encoding_bom_and_newlines(self):
         for encoding, bom in (

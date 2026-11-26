@@ -171,6 +171,8 @@ begin
 end;
 
 procedure TAllProcesses.Execute(const pcRoot: TParseTreeNode);
+var
+  PreserveLineBreaks: Boolean;
 begin
   Assert(pcRoot <> nil);
   fcRoot := pcRoot;
@@ -187,9 +189,12 @@ begin
   else
   begin
     // normal clarify path
+    PreserveLineBreaks := FormatSettings.Returns.PreserveLineBreaks;
     ClarifySetup;
 
-    Transform;
+    // Transformations can move tokens or discard embedded line breaks.
+    if not PreserveLineBreaks then
+      Transform;
     Warnings;
     Capitalisation;
     if FormatSettings.Indent.PreserveContinuationIndent or
@@ -199,7 +204,7 @@ begin
       ApplyVisitorType(TTabToSpace, [TVisitStripEmptySpace]);
       ApplyVisitorType(TVisitSetOriginalXY);
     end;
-    if not FormatSettings.Returns.PreserveLineBreaks then
+    if not PreserveLineBreaks then
       LineBreaking;
     Spacing;
     if FormatSettings.Align.PreserveAssignmentAlignment then
@@ -211,7 +216,7 @@ begin
     Align;
 
     // run the once-offs too?
-    if FormatSettings.Clarify.OnceOffs = eDoRun then
+    if not PreserveLineBreaks and (FormatSettings.Clarify.OnceOffs = eDoRun) then
       OnceOffs;
 
     // Do this last - spaces may have been introduced above.
