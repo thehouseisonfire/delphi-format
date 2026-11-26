@@ -179,7 +179,11 @@ begin
     OnceOffs// run only the once-offs
 
   else if FormatSettings.Obfuscate.Enabled then
-    Obfuscate
+  begin
+    Obfuscate;
+    if FormatSettings.FileSettings.PreserveFileFormat then
+      ApplyVisitorType(TReturnChars);
+  end
   else
   begin
     // normal clarify path
@@ -188,8 +192,21 @@ begin
     Transform;
     Warnings;
     Capitalisation;
-    LineBreaking;
+    if FormatSettings.Indent.PreserveContinuationIndent or
+      FormatSettings.Align.PreserveAssignmentAlignment then
+    begin
+      // Capture columns after expanding tabs, before changing layout.
+      ApplyVisitorType(TTabToSpace, [TVisitStripEmptySpace]);
+      ApplyVisitorType(TVisitSetOriginalXY);
+    end;
+    if not FormatSettings.Returns.PreserveLineBreaks then
+      LineBreaking;
     Spacing;
+    if FormatSettings.Align.PreserveAssignmentAlignment then
+    begin
+      ApplyVisitorType(TVisitSetXY);
+      ApplyVisitorType(TAlignExistingAssignments);
+    end;
     Indent;
     Align;
 
@@ -272,7 +289,11 @@ end;
 
 procedure TAllProcesses.Spacing;
 begin
-  ApplyVisitorType(TTabToSpace);
+  if FormatSettings.Indent.PreserveContinuationIndent or
+    FormatSettings.Align.PreserveAssignmentAlignment then
+    ApplyVisitorType(TVisitSetXY)
+  else
+    ApplyVisitorType(TTabToSpace);
   //ApplyVisitorType(TSpaceToTab);
   ApplyVisitorType(TMaxSpaces);
 
@@ -285,6 +306,9 @@ begin
   ApplyVisitorType(TVisitStripEmptySpace);
 
   ApplyVisitorType(TSpaceBeforeColon);
+  if FormatSettings.Indent.PreserveContinuationIndent or
+    FormatSettings.Align.PreserveAssignmentAlignment then
+    ApplyVisitorType(TMoveSpaceToBeforeColon);
   ApplyVisitorType(TRemoveSpaceAtLineEnd);
   ApplyVisitorType(TVisitStripEmptySpace);
 end;
@@ -341,7 +365,9 @@ begin
 
   ApplyVisitorType(TIndentAsmParam, [TVisitSetXY]);
 
-  ApplyVisitorType(TMoveSpaceToBeforeColon);
+  if not (FormatSettings.Indent.PreserveContinuationIndent or
+    FormatSettings.Align.PreserveAssignmentAlignment) then
+    ApplyVisitorType(TMoveSpaceToBeforeColon);
 end;
 
 procedure TAllProcesses.OnceOffs;

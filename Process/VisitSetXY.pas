@@ -32,7 +32,7 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses BaseVisitor;
+uses BaseVisitor, SourceToken;
 
 type
   TVisitSetXY = class(TBaseTreeNodeVisitor)
@@ -40,18 +40,26 @@ type
     // running totals of x and Y pos, and count of solid tokens on the line
     fiX, fiY, fiSolidTokenOnLineIndex: integer;
     fsFileName: string;
+    fbPreservePositions: Boolean;
+    fiSpacesPerTab: Integer;
   public
     constructor Create; override;
 
     function VisitSourceToken(const pcToken: TObject): Boolean; override;
   end;
 
+  TVisitSetOriginalXY = class(TVisitSetXY)
+  private
+    fcFirstSolid: TSourceToken;
+  public
+    function VisitSourceToken(const pcToken: TObject): Boolean; override;
+  end;
+
 implementation
 
 uses
-  { local }
-  JcfStringUtils,
-  JcfMiscFunctions, SourceToken, Tokens;
+  Math, JcfStringUtils,
+  JcfMiscFunctions, JcfSettings, Tokens;
 
 constructor TVisitSetXY.Create;
 begin
@@ -62,11 +70,16 @@ begin
   fiY := 1;
   fiSolidTokenOnLineIndex := 0;
   fsFileName := '';
+  fbPreservePositions := FormatSettings.Indent.PreserveContinuationIndent or
+    FormatSettings.Align.PreserveAssignmentAlignment or FormatSettings.Returns.PreserveLineBreaks or
+    FormatSettings.FileSettings.PreserveFileFormat;
+  fiSpacesPerTab := Max(1, FormatSettings.Spaces.SpacesPerTab);
 end;
 
 function TVisitSetXY.VisitSourceToken(const pcToken: TObject): boolean;
 var
   lcToken: TSourceToken;
+  I: Integer;
 begin
   Result := False;
   lcToken := TSourceToken(pcToken);
@@ -85,6 +98,38 @@ begin
   lcToken.YPosition := fiY;
   lcToken.SolidTokenOnLineIndex := fiSolidTokenOnLineIndex;
 
+  if fbPreservePositions and (lcToken.TokenType in [ttComment, ttConditionalCompilationRemoved]) then
+  begin
+    // Comment text may use either newline convention regardless of the host.
+    I := 1;
+    while I <= Length(lcToken.SourceCode) do
+    begin
+      if CharIsReturn(lcToken.SourceCode[I]) then
+      begin
+        if (lcToken.SourceCode[I] = #13) and (I < Length(lcToken.SourceCode)) and
+          (lcToken.SourceCode[I + 1] = #10) then
+          Inc(I);
+        Inc(fiY);
+        fiX := 1;
+        fiSolidTokenOnLineIndex := 0;
+      end
+      else
+        Inc(fiX);
+      Inc(I);
+    end;
+    Exit;
+  end;
+
+  if fbPreservePositions and (lcToken.TokenType = ttWhiteSpace) then
+  begin
+    for I := 1 to Length(lcToken.SourceCode) do
+      if lcToken.SourceCode[I] = NativeTab then
+        Inc(fiX, fiSpacesPerTab)
+      else
+        Inc(fiX);
+    Exit;
+  end;
+
   if lcToken.TokenType = ttReturn then
     fiSolidTokenOnLineIndex := 0
   else if (lcToken.TokenType = ttComment) and
@@ -95,6 +140,22 @@ begin
 
   // keep count
   AdvanceTextPos(lcToken.SourceCode, fiX, fiY);
+end;
+
+function TVisitSetOriginalXY.VisitSourceToken(const pcToken: TObject): Boolean;
+var
+  Token: TSourceToken;
+begin
+  Result := inherited VisitSourceToken(pcToken);
+  Token := TSourceToken(pcToken);
+  if not Token.IsSolid then
+    Exit;
+
+  if (fcFirstSolid = nil) or (fcFirstSolid.OriginalYPosition <> Token.YPosition) then
+    fcFirstSolid := Token;
+  Token.OriginalLineStart := fcFirstSolid;
+  Token.OriginalXPosition := Token.XPosition;
+  Token.OriginalYPosition := Token.YPosition;
 end;
 
 end.

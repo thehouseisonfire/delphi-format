@@ -53,7 +53,7 @@ uses
   SysUtils,
   { local }
   JcfSettings,
-  SourceToken,
+  SourceToken, Tokens,
   FormatFlags;
 
 { TFindReplace }
@@ -90,6 +90,9 @@ begin
   if pcNode = nil then
     exit;
   lcSourceToken := TSourceToken(pcNode);
+
+  if (lcSourceToken.TokenType = ttComment) and FormatSettings.Comments.PreserveCommentText then
+    Exit;
 
   if lcSourceToken.SourceCode = '' then
     exit;

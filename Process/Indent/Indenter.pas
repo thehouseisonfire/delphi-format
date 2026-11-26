@@ -654,6 +654,77 @@ begin
         Result := Result + FormatSettings.Indent.IndentBeginEndSpaces;// filter out the begin/end that starts and ends a procedure
 end;
 
+{ Find a containing expression or parameter list that started on an earlier
+  line. Nested lists can anchor to an already indented continuation line. }
+function ContinuationAnchor(const pt: TSourceToken): TSourceToken;
+const
+  PrefixedExpressions = [nAssignment, nVariableInit, nIfCondition, nLoopHeaderExpr,
+    nBlockHeaderExpr];
+  ContinuationNodes = [nExpression, nActualParams, nFormalParams, nPropertyParameterList];
+var
+  Section: TParseTreeNode;
+  Start, Candidate: TSourceToken;
+begin
+  Result := nil;
+  if (pt.OriginalLineStart <> pt) or IsInsideAsm(pt) then
+    Exit;
+
+  Section := pt.Parent;
+  while Section <> nil do
+  begin
+    if Section.NodeType in (ContinuationNodes + PrefixedExpressions + ProcedureHeadings) then
+    begin
+      Start := TSourceToken(Section.FirstSolidLeaf);
+      // The first line can end before the assignment operator or condition.
+      if (Start <> nil) and (Start.OriginalYPosition = pt.OriginalYPosition) and
+        (Section.NodeType in PrefixedExpressions) then
+        Start := Start.PriorSolidToken;
+      if (Start <> nil) and (Start.OriginalLineStart <> nil) and
+        (Start.OriginalYPosition < pt.OriginalYPosition) and (Start.YPosition < pt.YPosition) then
+      begin
+        // Follow a token at the aligned column when spacing changes that column.
+        Candidate := Start;
+        while (Candidate <> nil) and (Candidate.OriginalYPosition = Start.OriginalYPosition) and
+          (Candidate.YPosition = Start.YPosition) and
+          (Candidate.OriginalXPosition <= pt.OriginalXPosition) do
+        begin
+          if Candidate.OriginalXPosition = pt.OriginalXPosition then
+          begin
+            Result := Candidate;
+            Exit;
+          end;
+          Candidate := Candidate.NextSolidToken;
+        end;
+        Result := Start.OriginalLineStart;
+        if Result.YPosition < pt.YPosition then
+          Exit;
+        Result := nil;
+      end;
+    end;
+    Section := Section.Parent;
+  end;
+end;
+
+function PreservedContinuationIndent(const pt: TSourceToken): Integer;
+var
+  Anchor, LineStart, Prev: TSourceToken;
+begin
+  Result := -1;
+  Anchor := ContinuationAnchor(pt);
+  if Anchor = nil then
+    Exit;
+
+  LineStart := Anchor;
+  Prev := Anchor.PriorSolidToken;
+  while (Prev <> nil) and (Prev.YPosition = Anchor.YPosition) do
+  begin
+    LineStart := Prev;
+    Prev := Prev.PriorSolidToken;
+  end;
+  Result := Max(0, pt.OriginalXPosition - 1 +
+    Anchor.XPosition - Anchor.OriginalXPosition + LineStart.IndentDelta);
+end;
+
 constructor TIndenter.Create;
 begin
   inherited;
@@ -672,9 +743,15 @@ begin
 
   if IsIndented(lcSourceToken) then
   begin
-    liDesiredIndent := CalculateIndent(lcSourceToken);
+    liDesiredIndent := -1;
+    if FormatSettings.Indent.PreserveContinuationIndent then
+      liDesiredIndent := PreservedContinuationIndent(lcSourceToken);
+    if liDesiredIndent < 0 then
+      liDesiredIndent := CalculateIndent(lcSourceToken);
     liPos := lcSourceToken.XPosition - 1;
     Assert(liPos >= 0);
+    if FormatSettings.Indent.PreserveContinuationIndent then
+      lcSourceToken.IndentDelta := liDesiredIndent - liPos;
 
     if liDesiredIndent < liPos then
     begin

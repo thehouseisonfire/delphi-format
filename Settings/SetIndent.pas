@@ -35,6 +35,7 @@ uses
 type
   TSetIndent = class(TSetBase)
   private
+    fbPreserveContinuationIndent: Boolean;
     fiIndentSpaces: integer;
     fiFirstLevelIndent: integer;
     fbHasFirstLevelIndent: boolean;
@@ -95,11 +96,13 @@ type
     property IndentNestedTypes: Boolean read fbIndentNestedTypes write fbIndentNestedTypes;
     property IndentVarAndConstInClass: Boolean read fbIndentVarAndConstInClass write fbIndentVarAndConstInClass;
     property IndentMethodParams: Boolean read fbIndentMethodParams write fbIndentMethodParams;
+    property PreserveContinuationIndent: Boolean read fbPreserveContinuationIndent write fbPreserveContinuationIndent;
   end;
 
 implementation
 
 const
+  REG_PRESERVE_CONTINUATION_INDENT = 'PreserveContinuationIndent';
   REG_INDENTATION_SPACES = 'IndentationSpaces';
 
   REG_FIRST_LEVEL_INDENT     = 'FirstLevelIndent';
@@ -133,6 +136,7 @@ end;
 procedure TSetIndent.ReadFromStream(const pcStream: TSettingsInput);
 begin
   Assert(pcStream <> nil);
+  fbPreserveContinuationIndent := pcStream.Read(REG_PRESERVE_CONTINUATION_INDENT, False);
 
   fiIndentSpaces := pcStream.Read(REG_INDENTATION_SPACES, 2);
 
@@ -167,6 +171,7 @@ end;
 procedure TSetIndent.WriteToStream(const pcOut: TSettingsOutput);
 begin
   Assert(pcOut <> nil);
+  pcOut.Write(REG_PRESERVE_CONTINUATION_INDENT, fbPreserveContinuationIndent);
 
   pcOut.Write(REG_INDENTATION_SPACES, fiIndentSpaces);
 

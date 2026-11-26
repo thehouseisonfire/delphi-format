@@ -43,6 +43,7 @@ type
 
   TSetReturns = class(TSetBase)
   private
+    fbPreserveLineBreaks: Boolean;
     { line breaking }
     feRebreakLines: TWhenToRebreakLines;
     fiMaxLineLength: integer;
@@ -152,11 +153,13 @@ type
       read fiMaxBlankLinesInSection write fiMaxBlankLinesInSection;
 
     property LinesBeforeProcedure: integer read fiLinesBeforeProcedure write fiLinesBeforeProcedure;
+    property PreserveLineBreaks: Boolean read fbPreserveLineBreaks write fbPreserveLineBreaks;
   end;
 
 implementation
 
 const
+  REG_PRESERVE_LINE_BREAKS = 'PreserveLineBreaks';
   REG_WHEN_REBREAK_LINES = 'WhenRebreakLines';
   REG_MAX_LINE_LENGTH    = 'MaxLineLength';
 
@@ -214,6 +217,7 @@ end;
 procedure TSetReturns.ReadFromStream(const pcStream: TSettingsInput);
 begin
   Assert(pcStream <> nil);
+  fbPreserveLineBreaks := pcStream.Read(REG_PRESERVE_LINE_BREAKS, False);
 
   feRebreakLines  := TWhenToRebreakLines(pcStream.Read(REG_WHEN_REBREAK_LINES,
     Ord(rbOnlyIfGood)));
@@ -268,6 +272,7 @@ end;
 procedure TSetReturns.WriteToStream(const pcOut: TSettingsOutput);
 begin
   Assert(pcOut <> nil);
+  pcOut.Write(REG_PRESERVE_LINE_BREAKS, fbPreserveLineBreaks);
 
   pcOut.Write(REG_WHEN_REBREAK_LINES, Ord(feRebreakLines));
   pcOut.Write(REG_MAX_LINE_LENGTH, fiMaxLineLength);

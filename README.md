@@ -177,6 +177,39 @@ begin
 end.
 ```
 
+## Conservative formatting for legacy Delphi projects
+
+Use the supplied profile with the normal formatter CLI.
+
+```sh
+./pascal-format -config=pascal-format.conservative.cfg -backup MyUnit.pas
+```
+
+Each preservation option defaults to `False`. To adapt an existing configuration, add the applicable options to its sections.
+
+| Section | Setting | Behavior when enabled |
+| --- | --- | --- |
+| `File` | `PreserveFileFormat` | Preserves the encoding of BOM-less ASCII-compatible files, preserves a UTF-8 BOM when present, and uses the input’s LF or CRLF convention for output. |
+| `Indent` | `PreserveContinuationIndent` | Moves continuation lines with their enclosing code. Existing token-column alignments also follow spacing changes on the anchor line. |
+| `Returns` | `PreserveLineBreaks` | Keeps existing line breaks and blank lines in the clarify layout passes, including the final newline if present. |
+| `Align` | `PreserveAssignmentAlignment` | Keeps existing groups of consecutive assignments that share an operator column. Ordinary assignment spacing still follows the spacing settings. |
+| `Comments` | `PreserveCommentText` | Keeps empty comments, tabs inside comments, and the original line endings inside multiline comments. |
+
+`PreserveLineBreaks` supersedes `WhenRebreakLines`, `RemoveExpressionReturns`, `RemoveProcedureDefReturns`, and the other clarify line-breaking settings. `PreserveFileFormat` takes precedence over `ReturnChars`, and `PreserveAssignmentAlignment` takes precedence over `AlignAssign`.
+
+The profile disables capitalization, conditional preprocessing, and uses sorting. When adapting an existing configuration, also disable any find-and-replace, capitalization, or source transformation settings whose changes you want to avoid.
+
+BOM-less input is handled as bytes without guessing a code page. Files with UTF-16 or UTF-32 BOMs, invalid BOM-marked UTF-8, NUL bytes, mixed line endings, or CR-only endings fail before output is written.
+
+### Build and run the regression tests on Linux
+
+```sh
+unit_dir=$(mktemp -d)
+(cd App && fpc pascal_format.dpr -Mobjfpc -Schi -CX -O3 -XXs -B \
+  -Fi../Include -Fu../lazutils -FU"$unit_dir" -FE.. -opascal-format)
+python3 -B -m unittest discover -s tests -v
+```
+
 ## Demo
 
 Here's JCF CLI in action within VS Code (with [OmniPascal](http://www.omnipascal.com/)):

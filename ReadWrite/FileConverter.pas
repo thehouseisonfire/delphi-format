@@ -61,6 +61,7 @@ type
     fbYesAll: boolean;
     fbGuiMessages: Boolean;
     fbAbort: boolean;
+    fbFileError: Boolean;
     fiConvertCount: integer;
 
     procedure SendStatusMessage(const psUnit, psMessage: string;
@@ -114,10 +115,12 @@ implementation
 
 uses
   { delphi }
-  {$ifndef fpc}Windows, {$endif}SysUtils,
+  {$IFDEF MSWINDOWS}Windows,{$ENDIF}
+  {$IFDEF UNIX}BaseUnix,{$ENDIF}
+  SysUtils,
   { local }
   JcfStringUtils, JcfSystemUtils,
-  JcfMiscFunctions, JcfSettings, JcfUnicodeFiles;
+  JcfMiscFunctions, JcfSettings, JcfUnicodeFiles, SettingsTypes;
 
 constructor TFileConverter.Create;
 begin
@@ -210,133 +213,142 @@ procedure TFileConverter.ProcessFile(const psInputFileName, psOutputFileName: st
       raise Exception.Create('TCodeFormatSettings.Output: bad backup mode ');
   end;
 
+  function StagingFileName(const psTarget: string): string;
+  var
+    lsDirectory: string;
+    {$IFDEF MSWINDOWS}
+    Buffer: array[0..MAX_PATH] of Char;
+    {$ENDIF}
+  begin
+    lsDirectory := ExtractFilePath(ExpandFileName(psTarget));
+    {$IFDEF MSWINDOWS}
+    if Windows.GetTempFileName(PChar(lsDirectory), PChar('jcf'), 0, @Buffer[0]) = 0 then
+      RaiseLastOSError;
+    Result := PChar(@Buffer[0]);
+    {$ELSE}
+    Result := GetTempFileName(lsDirectory, 'jcf');
+    {$ENDIF}
+  end;
+
+  procedure ReplaceOutput(const psTemp, psTarget, psPermissionSource: string);
+  {$IFDEF UNIX}
+  var
+    Info: Stat;
+  {$ENDIF}
+  begin
+    {$IFDEF UNIX}
+    if (fpLStat(PChar(psTarget), Info) = 0) and not fpS_ISREG(Info.st_mode) then
+      raise Exception.Create('Output is not a regular file: ' + psTarget);
+    if (fpStat(PChar(psPermissionSource), Info) = 0) and
+      (fpChmod(PChar(psTemp), Info.st_mode and &777) <> 0) then
+      RaiseLastOSError;
+    {$ENDIF}
+    {$IFDEF MSWINDOWS}
+    if not MoveFileEx(PChar(psTemp), PChar(psTarget), MOVEFILE_REPLACE_EXISTING) then
+    {$ELSE}
+    if not RenameFile(psTemp, psTarget) then
+    {$ENDIF}
+      RaiseLastOSError;
+  end;
+
+  procedure WriteBackup(const psBackup: string);
+  var
+    lsTemp: string;
+    lcSource, lcBackup: TFileStream;
+  begin
+    lsTemp := StagingFileName(psBackup);
+    try
+      lcSource := TFileStream.Create(psInputFileName, fmOpenRead or fmShareDenyWrite);
+      try
+        lcBackup := TFileStream.Create(lsTemp, fmCreate);
+        try
+          lcBackup.CopyFrom(lcSource, lcSource.Size);
+        finally
+          lcBackup.Free;
+        end;
+      finally
+        lcSource.Free;
+      end;
+      ReplaceOutput(lsTemp, psBackup, psInputFileName);
+    finally
+      if FileExists(lsTemp) then
+        DeleteFile(lsTemp);
+    end;
+  end;
+
 var
-  lsMessage, lsOut: string;
-  lbFileIsChanged: boolean;
-  lsOutType: string;
-  lsSourceCode: String;
+  lsOut, lsTemp, lsSourceCode: string;
+  lbPreserveFileFormat: Boolean;
   leContentType: TFileContentType;
+  leSourceReturns, lePreviousReturns: TReturnChars;
 begin
-  // do checks
   if not PreProcessChecks(psInputFileName) then
-    exit;
+  begin
+    fbFileError := True;
+    Exit;
+  end;
 
-  // notify owner
-  lsMessage := 'Formatting file ' + psInputFileName;
-  SendStatusMessage(psInputFileName, lsMessage, mtProgress, -1, -1);
-
-  // convert in memory
+  SendStatusMessage(psInputFileName, 'Formatting file ' + psInputFileName,
+    mtProgress, -1, -1);
   fsOriginalFileName := psInputFileName;
-  ReadTextFile(psInputFileName, lsSourceCode, leContentType);
-  fcConverter.FileName := psInputFileName;
-  fcConverter.InputCode := lsSourceCode;
-  fcConverter.GuiMessages := GuiMessages;
-  fcConverter.Convert;
-
-  // was it converted ?
-  if ConvertError then
-    exit;
-  Inc(fiConvertCount);
-
-  {
-   check if the file has changed.
-   If not, do not write.
-   This is kinder to source control systems (CVS, SVN etc.)
-   that check the file timestamp
-  }
-  lbFileIsChanged := (fcConverter.InputCode <> fcConverter.OutputCode);
-  lsOut := GetOutputFileName(psInputFileName, psOutputFileName, peBackupMode);
-
-  // check if an output/backup file must be removed
-  if BackupMode <> cmInplace then
-  begin
-    if lsOut = '' then
-    begin
-      SendStatusMessage(psInputFileName, 'No output/backup file specified',
-        mtInputError, -1, -1);
-      exit;
+  try
+    lbPreserveFileFormat := FormatSettings.FileSettings.PreserveFileFormat;
+    lePreviousReturns := FormatSettings.Returns.ReturnChars;
+    try
+      if lbPreserveFileFormat then
+      begin
+        ReadSourceFile(psInputFileName, lsSourceCode, leContentType, leSourceReturns);
+        FormatSettings.Returns.ReturnChars := leSourceReturns;
+      end
+      else
+        ReadTextFile(psInputFileName, lsSourceCode, leContentType);
+      fcConverter.FileName := psInputFileName;
+      fcConverter.InputCode := lsSourceCode;
+      fcConverter.GuiMessages := GuiMessages;
+      fcConverter.Convert;
+    finally
+      FormatSettings.Returns.ReturnChars := lePreviousReturns;
     end;
 
-    if lbFileIsChanged and FileExists(lsOut) then
-      if not DeleteFile(lsOut) then
-        raise Exception.Create('TFileConverter.ProcessFile: ' +
-          'Failed to delete ' + lsOutType + ' file ' + lsOut)//if YesAll then
-      //  wRes := mrYes
-      //else
-      //begin
-      //  if BackupMode = cmInPlaceWithBackup then
-      //    lsOutType := 'Backup'
-      //  else
-      //    lsOutType := 'Output';
-      //  wRes := MessageDlg(lsOutType + ' file ' + lsOut + ' exists already. Remove it?',
-      //    mtConfirmation, [mbYes, mbNo, mbAll, mbAbort], 0);
-      //end;
-      //if wRes = mrAll then
-      //begin
-      //  YesAll := True;
-      //  wRes   := mrYes;
-      //end;
-      //if wRes = mrYes then
-      //begin
-      //  if not DeleteFile(lsOut) then
-      //    raise Exception.Create('TFileConverter.ProcessFile: ' +
-      //      'Failed to delete ' + lsOutType + ' file ' + lsOut);
-      //end
-      //else if wRes = mrNo then
-      //begin
-      //  exit;
-      //end
-      //else if wRes = mrAbort then
-      //begin
-      //  fbAbort := True;
-      //  exit;
-      //end;
-    ;
-  end;
-
-  // now, depending on mode, write the output to new/old file
-  case BackupMode of
-  cmInPlace:
-  begin
-    fsOutFileName := psInputFileName;
-
-    if lbFileIsChanged then
+    if fcConverter.ConvertError then
     begin
-      // delete the old one, write the new one
-      DeleteFile(psInputFileName);
-      WriteTextFile(psInputFileName, fcConverter.OutputCode, leContentType);
+      fbFileError := True;
+      Exit;
+    end;
+
+    lsOut := GetOutputFileName(psInputFileName, psOutputFileName, BackupMode);
+    if BackupMode = cmSeparateOutput then
+      fsOutFileName := lsOut
+    else
+      fsOutFileName := psInputFileName;
+
+    // Stage the complete output beside its destination before replacing anything.
+    if (BackupMode = cmSeparateOutput) or (lsSourceCode <> fcConverter.OutputCode) then
+    begin
+      if (BackupMode <> cmInPlace) and (lsOut = '') then
+        raise Exception.Create('No output/backup file specified');
+      lsTemp := StagingFileName(fsOutFileName);
+      try
+        if lbPreserveFileFormat then
+          WriteSourceFile(lsTemp, fcConverter.OutputCode, leContentType)
+        else
+          WriteTextFile(lsTemp, fcConverter.OutputCode, leContentType);
+        if BackupMode = cmInPlaceWithBackup then
+          WriteBackup(lsOut);
+        ReplaceOutput(lsTemp, fsOutFileName, fsOutFileName);
+      finally
+        if FileExists(lsTemp) then
+          DeleteFile(lsTemp);
+      end;
+    end;
+    Inc(fiConvertCount);
+  except
+    on E: Exception do
+    begin
+      fbFileError := True;
+      SendStatusMessage(psInputFileName, E.Message, mtException, -1, -1);
     end;
   end;
-
-  cmInPlaceWithBackup:
-  begin
-    fsOutFileName := psInputFileName;
-
-    if lbFileIsChanged then
-    begin
-
-      { rename the original file to the backup file name,
-          write processed code back to the original file }
-      if not RenameFile(psInputFileName, lsOut) then
-        raise Exception.Create('TFileConverter.ProcessFile: ' +
-          ' could not rename source file ' + psInputFileName + ' to ' + lsOut);
-
-      WriteTextFile(psInputFileName, fcConverter.OutputCode, leContentType);
-    end;
-  end;
-
-  cmSeparateOutput:
-  begin
-    fsOutFileName := lsOut;
-    { simple. Write to a new file
-        doesn't matter if it;s not changed }
-    WriteTextFile(lsOut, fcConverter.OutputCode, leContentType);
-
-  end;
-  else
-    Assert(False, 'Bad backup mode');
-  end;
-
 end;
 
 procedure TFileConverter.ProcessDirectory(const psDir: string);
@@ -458,6 +470,7 @@ end;
 procedure TFileConverter.Convert;
 begin
   fbAbort := False;
+  fbFileError := False;
   fiConvertCount := 0;
 
   { all processors must check thier inclusion settings
@@ -517,7 +530,7 @@ end;
 
 function TFileConverter.ConvertError: Boolean;
 begin
-  Result := fcConverter.ConvertError;
+  Result := fbFileError;
 end;
 
 

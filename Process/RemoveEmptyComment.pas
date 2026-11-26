@@ -99,8 +99,9 @@ end;
 
 function TRemoveEmptyComment.IsIncludedInSettings: boolean;
 begin
-  Result := FormatSettings.Comments.RemoveEmptyDoubleSlashComments or
-    FormatSettings.Comments.RemoveEmptyCurlyBraceComments;
+  Result := not FormatSettings.Comments.PreserveCommentText and
+    (FormatSettings.Comments.RemoveEmptyDoubleSlashComments or
+     FormatSettings.Comments.RemoveEmptyCurlyBraceComments);
 end;
 
 end.

@@ -810,7 +810,10 @@ end;
 
 function TBuildTokenList.Current: Char;
 begin
-  Result := fsSourceCode[fiCurrentIndex];
+  if fiCurrentIndex > Length(fsSourceCode) then
+    Result := #0
+  else
+    Result := fsSourceCode[fiCurrentIndex];
 end;
 
 function TBuildTokenList.CurrentChars(const piCount: integer): String;
@@ -820,7 +823,10 @@ end;
 
 function TBuildTokenList.ForwardChar(const piOffset: integer): Char;
 begin
-  Result := fsSourceCode[fiCurrentIndex + piOffset];
+  if EndOfFileAfter(piOffset) then
+    Result := #0
+  else
+    Result := fsSourceCode[fiCurrentIndex + piOffset];
 end;
 
 function TBuildTokenList.ForwardChars(const piOffset, piCount: integer): String;

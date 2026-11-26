@@ -159,6 +159,9 @@ begin
   else if (lcSourceToken.TokenType <> ttReturn) then
     fbSafeToRemoveReturn := True;
 
+  if (lcSourceToken.TokenType = ttReturn) and FormatSettings.Returns.PreserveLineBreaks then
+    Exit;
+
   // work on whitespace and returns
   if ( not (lcSourceToken.TokenType in [ttWhiteSpace, ttReturn])) or
     ( not fbSafeToRemoveReturn) then

@@ -39,6 +39,7 @@ type
 
   TSetAlign = class(TSetBase)
   private
+    fbPreserveAssignmentAlignment: Boolean;
 
     fbAlignAssign: boolean;
     fbAlignConst: boolean;
@@ -76,12 +77,14 @@ type
       read fiMaxUnalignedStatements write fiMaxUnalignedStatements;
 
     property InterfaceOnly: boolean read fbInterfaceOnly write fbInterfaceOnly;
+    property PreserveAssignmentAlignment: Boolean read fbPreserveAssignmentAlignment write fbPreserveAssignmentAlignment;
   end;
 
 
 implementation
 
 const
+  REG_PRESERVE_ASSIGNMENT_ALIGNMENT = 'PreserveAssignmentAlignment';
   REG_ALIGN_ASSIGN  = 'AlignAssign';
   REG_ALIGN_CONST   = 'AlignConst';
   REG_ALIGN_TYPEDEF = 'AlignTypedef';
@@ -108,6 +111,7 @@ end;
 procedure TSetAlign.ReadFromStream(const pcStream: TSettingsInput);
 begin
   Assert(pcStream <> nil);
+  fbPreserveAssignmentAlignment := pcStream.Read(REG_PRESERVE_ASSIGNMENT_ALIGNMENT, False);
 
   fbAlignAssign  := pcStream.Read(REG_ALIGN_ASSIGN, False);
   fbAlignConst   := pcStream.Read(REG_ALIGN_CONST, False);
@@ -128,6 +132,7 @@ end;
 procedure TSetAlign.WriteToStream(const pcOut: TSettingsOutput);
 begin
   Assert(pcOut <> nil);
+  pcOut.Write(REG_PRESERVE_ASSIGNMENT_ALIGNMENT, fbPreserveAssignmentAlignment);
 
   pcOut.Write(REG_ALIGN_ASSIGN, fbAlignAssign);
   pcOut.Write(REG_ALIGN_CONST, fbAlignConst);

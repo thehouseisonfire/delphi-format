@@ -29,6 +29,8 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
+uses SettingsTypes;
+
 type
   TFileContentType = (eUnknown, e8Bit, eUtf8,
     eUtf16LittleEndian, eUtf16BigEndian,
@@ -40,6 +42,13 @@ procedure ReadTextFile(const psFileName: string; out psContents: String;
   out peContentType: TFileContentType);
 
 procedure WriteTextFile(const psFileName: string; const psContents: String;
+  const peContentType: TFileContentType);
+
+{ Preserve bytes in ASCII-compatible source, including BOM-less files whose
+  encoding cannot be inferred. }
+procedure ReadSourceFile(const psFileName: string; out psContents: string;
+  out peContentType: TFileContentType; out peReturns: TReturnChars);
+procedure WriteSourceFile(const psFileName, psContents: string;
   const peContentType: TFileContentType);
 
 
@@ -445,5 +454,168 @@ var
     fs.Free;
   end;
 end;
+
+function IsValidUtf8(const psContents: string): Boolean;
+var
+  I, Count, Lead, MinByte, MaxByte, Value: Integer;
+begin
+  Result := False;
+  I := 1;
+  while I <= Length(psContents) do
+  begin
+    Lead := Ord(psContents[I]);
+    Inc(I);
+    if Lead < $80 then
+      Continue;
+
+    MinByte := $80;
+    MaxByte := $BF;
+    case Lead of
+      $C2..$DF: Count := 1;
+      $E0..$EF:
+        begin
+          Count := 2;
+          if Lead = $E0 then MinByte := $A0;
+          if Lead = $ED then MaxByte := $9F;
+        end;
+      $F0..$F4:
+        begin
+          Count := 3;
+          if Lead = $F0 then MinByte := $90;
+          if Lead = $F4 then MaxByte := $8F;
+        end;
+    else
+      Exit;
+    end;
+    if Count > Length(psContents) - I + 1 then
+      Exit;
+    while Count > 0 do
+    begin
+      Value := Ord(psContents[I]);
+      if (Value < MinByte) or (Value > MaxByte) then
+        Exit;
+      MinByte := $80;
+      MaxByte := $BF;
+      Inc(I);
+      Dec(Count);
+    end;
+  end;
+  Result := True;
+end;
+
+procedure ReadSourceFile(const psFileName: string; out psContents: string;
+  out peContentType: TFileContentType; out peReturns: TReturnChars);
+var
+  Stream: TFileStream;
+  Bytes: AnsiString;
+  I, Offset, ByteCount: Integer;
+  LineEnding: TReturnChars;
+begin
+  Stream := TFileStream.Create(psFileName, fmOpenRead or fmShareDenyWrite);
+  try
+    if Stream.Size > MaxInt then
+      raise Exception.Create('Source file is too large');
+    ByteCount := Stream.Size;
+    SetLength(Bytes, ByteCount);
+    if ByteCount > 0 then
+      Stream.ReadBuffer(Bytes[1], ByteCount);
+  finally
+    Stream.Free;
+  end;
+
+  Offset := 0;
+  peContentType := e8Bit;
+  if (ByteCount >= 3) and (Ord(Bytes[1]) = $EF) and
+    (Ord(Bytes[2]) = $BB) and (Ord(Bytes[3]) = $BF) then
+  begin
+    peContentType := eUtf8;
+    Offset := 3;
+  end
+  else if ((ByteCount >= 2) and
+    (((Ord(Bytes[1]) = $FF) and (Ord(Bytes[2]) = $FE)) or
+     ((Ord(Bytes[1]) = $FE) and (Ord(Bytes[2]) = $FF)))) or
+    ((ByteCount >= 4) and (Bytes[1] = #0) and (Bytes[2] = #0) and
+     (Ord(Bytes[3]) = $FE) and (Ord(Bytes[4]) = $FF)) then
+    raise Exception.Create('UTF-16 and UTF-32 source are unsupported in PreserveFileFormat');
+
+  { Project each byte onto one lexer character, including on Unicode Delphi. }
+  SetLength(psContents, ByteCount - Offset);
+  {$IFDEF UNICODE}
+  for I := 1 to Length(psContents) do
+    psContents[I] := Char(Ord(Bytes[I + Offset]));
+  {$ELSE}
+  if Length(psContents) > 0 then
+    Move(Bytes[Offset + 1], psContents[1], Length(psContents));
+  {$ENDIF}
+
+  if (peContentType = eUtf8) and not IsValidUtf8(psContents) then
+    raise Exception.Create('Invalid UTF-8 after UTF-8 BOM');
+
+  peReturns := rcLeaveAsIs;
+  I := 1;
+  while I <= Length(psContents) do
+  begin
+    case psContents[I] of
+      #0: raise Exception.Create('NUL byte in source file');
+      #10: LineEnding := rcLinefeed;
+      #13:
+        begin
+          if (I = Length(psContents)) or (psContents[I + 1] <> #10) then
+            raise Exception.Create('Unsupported CR line ending in source file');
+          LineEnding := rcCrLf;
+          Inc(I);
+        end;
+    else
+      LineEnding := rcLeaveAsIs;
+    end;
+    if LineEnding <> rcLeaveAsIs then
+    begin
+      if (peReturns <> rcLeaveAsIs) and (peReturns <> LineEnding) then
+        raise Exception.Create('Mixed line endings in source file');
+      peReturns := LineEnding;
+    end;
+    Inc(I);
+  end;
+  if peReturns = rcLeaveAsIs then
+    peReturns := rcPlatform;
+end;
+
+procedure WriteSourceFile(const psFileName, psContents: string;
+  const peContentType: TFileContentType);
+const
+  Utf8Bom: array[0..2] of Byte = ($EF, $BB, $BF);
+var
+  Stream: TFileStream;
+  {$IFDEF UNICODE}
+  Bytes: AnsiString;
+  I: Integer;
+  {$ENDIF}
+begin
+  if (peContentType = eUtf8) and not IsValidUtf8(psContents) then
+    raise Exception.Create('Formatting produced invalid UTF-8');
+
+  Stream := TFileStream.Create(psFileName, fmCreate);
+  try
+    if peContentType = eUtf8 then
+      Stream.WriteBuffer(Utf8Bom, SizeOf(Utf8Bom));
+    {$IFDEF UNICODE}
+    SetLength(Bytes, Length(psContents));
+    for I := 1 to Length(psContents) do
+    begin
+      if Ord(psContents[I]) > 255 then
+        raise Exception.Create('Formatting produced characters outside the source byte range');
+      Bytes[I] := AnsiChar(Ord(psContents[I]));
+    end;
+    if Length(Bytes) > 0 then
+      Stream.WriteBuffer(Bytes[1], Length(Bytes));
+    {$ELSE}
+    if Length(psContents) > 0 then
+      Stream.WriteBuffer(psContents[1], Length(psContents));
+    {$ENDIF}
+  finally
+    Stream.Free;
+  end;
+end;
+
 
 end.

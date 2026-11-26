@@ -39,7 +39,7 @@ uses
   SetIndent, SetSpaces, SetReturns,
   SetComments, SetCaps, SetWordList,
   SetAlign, SetReplace, SetUses, SetPreProcessor,
-  SettingsStream, SetTransform,  SetAsm,
+  SettingsStream, SetTransform, SetAsm, SetFile,
   JcfVersionConsts; //, IDEOptionsIntf;
 
 type
@@ -54,6 +54,7 @@ type
     fcSpaces: TSetSpaces;
     fcIndent: TSetIndent;
     fcReturns: TSetReturns;
+    fcFileSettings: TSetFile;
     fcComments: TSetComments;
  
     fcCaps: TSetCaps;
@@ -97,6 +98,7 @@ type
     property Clarify: TSetClarify Read fcClarify;
     property Indent: TSetIndent Read fcIndent;
     property Spaces: TSetSpaces Read fcSpaces;
+    property FileSettings: TSetFile read fcFileSettings;
     property Returns: TSetReturns Read fcReturns;
     property Comments: TSetComments Read fcComments;
 
@@ -177,6 +179,7 @@ begin
   fcIndent    := TSetIndent.Create;
   fcSpaces    := TSetSpaces.Create;
   fcReturns   := TSetReturns.Create;
+  fcFileSettings := TSetFile.Create;
 
   fcComments := TSetComments.Create;
 
@@ -214,6 +217,7 @@ begin
   FreeAndNil(fcIndent);
   FreeAndNil(fcSpaces);
   FreeAndNil(fcReturns);
+  FreeAndNil(fcFileSettings);
   FreeAndNil(fcComments);
 
   FreeAndNil(fcCaps);
@@ -374,6 +378,7 @@ begin
   WriteToStream(fcIndent);
   WriteToStream(fcSpaces);
   WriteToStream(fcReturns);
+  WriteToStream(fcFileSettings);
   WriteToStream(fcComments);
 
   WriteToStream(fcCaps);
@@ -439,6 +444,7 @@ begin
     ReadFromStream(fcIndent);
     ReadFromStream(fcSpaces);
     ReadFromStream(fcReturns);
+    ReadFromStream(fcFileSettings);
     ReadFromStream(fcComments);
     ReadFromStream(fcCaps);
     ReadFromStream(fcSpecificWordCaps);

@@ -41,41 +41,38 @@ type
 
   TSetFile = class(TSetBase)
   private
-  protected
+    fbPreserveFileFormat: Boolean;
 
   public
     constructor Create;
-    destructor Destroy; override;
 
     procedure WriteToStream(const pcOut: TSettingsOutput); override;
     procedure ReadFromStream(const pcStream: TSettingsInput); override;
+
+    property PreserveFileFormat: Boolean read fbPreserveFileFormat write fbPreserveFileFormat;
   end;
 
 implementation
 
+const
+  REG_PRESERVE_FILE_FORMAT = 'PreserveFileFormat';
+
 constructor TSetFile.Create;
 begin
   inherited;
-
-
   SetSection('File');
-end;
-
-destructor TSetFile.Destroy;
-begin
-  inherited;
 end;
 
 procedure TSetFile.ReadFromStream(const pcStream: TSettingsInput);
 begin
   Assert(pcStream <> nil);
-
+  fbPreserveFileFormat := pcStream.Read(REG_PRESERVE_FILE_FORMAT, False);
 end;
 
 procedure TSetFile.WriteToStream(const pcOut: TSettingsOutput);
 begin
   Assert(pcOut <> nil);
-
+  pcOut.Write(REG_PRESERVE_FILE_FORMAT, fbPreserveFileFormat);
 end;
 
 end.

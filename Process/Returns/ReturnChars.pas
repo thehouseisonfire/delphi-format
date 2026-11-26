@@ -70,7 +70,9 @@ begin
 
   if lcSourceToken.TokenType <> ttReturn then
     // FIX: line breaks inside comments
-    if lcSourceToken.TokenType = ttComment then
+    if (lcSourceToken.TokenType = ttComment) and
+      not FormatSettings.FileSettings.PreserveFileFormat and
+      not FormatSettings.Comments.PreserveCommentText then
     begin
       // normalize
       lcSourceToken.SourceCode := StringReplace(lcSourceToken.SourceCode, NativeCrLf, strLf, [rfReplaceAll]);

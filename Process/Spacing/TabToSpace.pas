@@ -75,6 +75,9 @@ begin
   if not (lcSourceToken.TokenType in [ttWhiteSpace, ttComment]) then
     exit;
 
+  if (lcSourceToken.TokenType = ttComment) and FormatSettings.Comments.PreserveCommentText then
+    Exit;
+
   { can't pass property as var parameter so ls local var is used
     Must keep it wide to preserve unicode chars in comments }
   ls := lcSourceToken.SourceCode;

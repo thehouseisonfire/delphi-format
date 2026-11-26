@@ -48,6 +48,8 @@ type
 
     fsFileName: string;
     fiXPosition, fiYPosition: integer;
+    fiOriginalXPosition, fiOriginalYPosition, fiIndentDelta: Integer;
+    fcOriginalLineStart: TSourceToken;
     fiSolidTokenOnLineIndex: integer;
     fbPreprocessedOut: boolean;
 
@@ -92,6 +94,10 @@ type
     property FileName: string read fsFileName write fsFileName;
     property XPosition: integer read fiXPosition write fiXPosition;
     property YPosition: integer read fiYPosition write fiYPosition;
+    property OriginalXPosition: Integer read fiOriginalXPosition write fiOriginalXPosition;
+    property OriginalYPosition: Integer read fiOriginalYPosition write fiOriginalYPosition;
+    property OriginalLineStart: TSourceToken read fcOriginalLineStart write fcOriginalLineStart;
+    property IndentDelta: Integer read fiIndentDelta write fiIndentDelta;
     property SolidTokenOnLineIndex: integer
       read fiSolidTokenOnLineIndex write fiSolidTokenOnLineIndex;
 
