@@ -72,6 +72,9 @@ begin
   if lcSourceToken.TokenType = ttColon then
   begin
     lcNext := lcSourceToken.NextToken;
+    if (lcNext <> nil) and FormatSettings.Comments.SpaceBeforeInlineComment and
+      IsSpaceBeforeInlineComment(lcNext) then
+      Exit;
 
     if (lcNext <> nil) and (lcNext.TokenType = ttWhiteSpace) and
       (Length(lcNext.SourceCode) > 0) then

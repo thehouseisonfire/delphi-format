@@ -108,6 +108,7 @@ function IsFormalParamOpenBracket(const pt: TSourceToken): boolean;
 
 function IsMultiLineComment(const pcToken: TSourceToken): boolean;
 function IsSingleLineComment(const pcToken: TSourceToken): boolean;
+function IsSpaceBeforeInlineComment(const pt: TSourceToken): Boolean;
 
 function IsBlankLineEnd(const pcToken: TSourceToken): boolean;
 
@@ -555,6 +556,21 @@ begin
     Result := False
   else
     Result := not IsMultiLineComment(pcToken);
+end;
+
+function IsSpaceBeforeInlineComment(const pt: TSourceToken): Boolean;
+var
+  Next, Prev: TSourceToken;
+begin
+  Result := False;
+  if pt.TokenType <> ttWhiteSpace then
+    Exit;
+
+  Next := pt.NextTokenWithExclusions([ttWhiteSpace]);
+  if (Next = nil) or (Next.TokenType <> ttComment) then
+    Exit;
+  Prev := pt.PriorTokenWithExclusions([ttWhiteSpace]);
+  Result := (Prev <> nil) and Prev.IsSolid;
 end;
 
 function IsBlankLineEnd(const pcToken: TSourceToken): boolean;

@@ -317,6 +317,7 @@ begin
   if FormatSettings.Indent.PreserveContinuationIndent or
     FormatSettings.Align.PreserveAssignmentAlignment then
     ApplyVisitorType(TMoveSpaceToBeforeColon);
+  ApplyVisitorType(TSpaceBeforeInlineComment);
   ApplyVisitorType(TRemoveSpaceAtLineEnd);
   ApplyVisitorType(TVisitStripEmptySpace);
 end;

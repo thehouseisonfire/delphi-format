@@ -53,7 +53,7 @@ uses
   SysUtils,
   { local }
   JcfStringUtils,
-  JcfSettings, SourceToken, Tokens, FormatFlags;
+  JcfSettings, SourceToken, Tokens, FormatFlags, TokenUtils;
 
 constructor TSpaceToTab.Create;
 begin
@@ -74,6 +74,9 @@ begin
     Indent spaces also occur in multiline comments, but leave them alone }
   if (lcSourceToken.TokenType <> ttWhiteSpace) then
     exit;
+
+  if FormatSettings.Comments.SpaceBeforeInlineComment and IsSpaceBeforeInlineComment(lcSourceToken) then
+    Exit;
 
   { Merge following space tokens
     can't pass property as var parameter so ls local var is used }

@@ -171,6 +171,10 @@ begin
   if lcNext = nil then
     exit;
 
+  if (lcNext.TokenType = ttComment) and FormatSettings.Comments.SpaceBeforeInlineComment and
+    IsSpaceBeforeInlineComment(lcSourceToken) then
+    Exit;
+
   if HasNoSpaceBefore(lcNext) then
     BlankToken(lcSourceToken)// the space
   ;

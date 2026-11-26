@@ -74,17 +74,27 @@ class ConservativeFormattingTests(unittest.TestCase):
     def test_double_slash_comment_spacing_in_windows_1252(self):
         self.check_fixture("double_slash", encoding="cp1252", newline="\r\n")
 
-    def test_double_slash_spacing_is_opt_in(self):
-        config = ElementTree.parse(CONFIG)
-        comments = config.getroot().find("Comments")
-        comments.remove(comments.find("SpaceAfterDoubleSlash"))
-        config_path = self.work / "format.cfg"
-        config.write(config_path)
+    def test_comment_spacing_options_are_independent_and_opt_in(self):
+        for after, before, expected_line in (
+            (True, False, b"  Total := 1;// Comment"),
+            (False, True, b"  Total := 1; //Comment"),
+            (False, False, b"  Total := 1;//Comment"),
+        ):
+            with self.subTest(after=after, before=before):
+                config = ElementTree.parse(CONFIG)
+                comments = config.getroot().find("Comments")
+                if not after:
+                    comments.remove(comments.find("SpaceAfterDoubleSlash"))
+                if not before:
+                    comments.remove(comments.find("SpaceBeforeInlineComment"))
+                config_path = self.work / "format.cfg"
+                config.write(config_path)
 
-        source = b"program CommentSpacing;\nbegin\n  //Unchanged\nend.\n"
-        self.source.write_bytes(source)
-        self.run_formatter("-inplace", config=config_path)
-        self.assertEqual(self.source.read_bytes(), source)
+                prefix = b"program CommentSpacing;\nbegin\n"
+                suffix = b"\nend.\n"
+                self.source.write_bytes(prefix + b"  Total := 1;//Comment" + suffix)
+                self.run_formatter("-inplace", config=config_path)
+                self.assertEqual(self.source.read_bytes(), prefix + expected_line + suffix)
 
     def test_whitespace_only_double_slash_comment_is_preserved(self):
         source = b"program EmptyComment;\nbegin\n  //\t\nend.\n"

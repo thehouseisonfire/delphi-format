@@ -258,6 +258,10 @@ begin
   if lcSourceToken.TokenType in NoSpaceAfterTokens then
     exit;
 
+  if (lcNext.TokenType = ttComment) and FormatSettings.Comments.SpaceBeforeInlineComment and
+    IsSpaceBeforeInlineComment(lcSourceToken) then
+    Exit;
+
   if NeedsSpaceBefore(lcNext) then
     if (lcSourceToken.TokenType = ttWhiteSpace) then
     begin

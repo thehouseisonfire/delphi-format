@@ -40,15 +40,23 @@ type
     function IsIncludedInSettings: Boolean; override;
   end;
 
+  TSpaceBeforeInlineComment = class(TSwitchableVisitor)
+  protected
+    function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
+  public
+    constructor Create; override;
+    function IsIncludedInSettings: Boolean; override;
+  end;
+
 implementation
 
 uses
-  SysUtils, FormatFlags, JcfSettings, JcfStringUtils, SourceToken, Tokens;
+  SysUtils, FormatFlags, JcfSettings, JcfStringUtils, SourceToken, Tokens, TokenUtils;
 
 constructor TSpaceAfterDoubleSlash.Create;
 begin
   inherited;
-  FormatFlags := FormatFlags + [eAddSpace, eRemoveSpace];
+  FormatFlags := FormatFlags + [eAddSpace];
 end;
 
 function TSpaceAfterDoubleSlash.IsIncludedInSettings: Boolean;
@@ -63,7 +71,6 @@ const
 var
   Token: TSourceToken;
   Text: string;
-  BodyStart: Integer;
 begin
   Result := False;
   Token := TSourceToken(pcNode);
@@ -71,20 +78,44 @@ begin
     Exit;
 
   Text := Token.SourceCode;
-  BodyStart := 3;
-  while (BodyStart <= Length(Text)) and CharInSet(Text[BodyStart], [NativeSpace, NativeTab]) do
-    Inc(BodyStart);
-
-  if BodyStart > Length(Text) then
+  if (Length(Text) <= 2) or CharIsWhiteSpaceNoReturn(Text[3]) then
     Exit;
-  if CharInSet(Text[BodyStart], Markers) or AnsiSameText(Copy(Text, BodyStart, 4), 'jcf:') then
+  if CharInSet(Text[3], Markers) or AnsiSameText(Copy(Text, 3, 4), 'jcf:') then
     Exit;
-  if CharInSet(Text[BodyStart], Separators) and
-    ((BodyStart = Length(Text)) or CharInSet(Text[BodyStart + 1], Separators)) then
+  if CharInSet(Text[3], Separators) and
+    ((Length(Text) = 3) or CharInSet(Text[4], Separators)) then
     Exit;
 
-  if (BodyStart <> 4) or (Text[3] <> NativeSpace) then
-    Token.SourceCode := '// ' + Copy(Text, BodyStart, MaxInt);
+  Token.SourceCode := '// ' + Copy(Text, 3, MaxInt);
+end;
+
+constructor TSpaceBeforeInlineComment.Create;
+begin
+  inherited;
+  FormatFlags := FormatFlags + [eAddSpace];
+end;
+
+function TSpaceBeforeInlineComment.IsIncludedInSettings: Boolean;
+begin
+  Result := FormatSettings.Comments.SpaceBeforeInlineComment;
+end;
+
+function TSpaceBeforeInlineComment.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
+var
+  Token, Prev: TSourceToken;
+begin
+  Result := False;
+  Token := TSourceToken(pcNode);
+  if (Token.TokenType <> ttComment) or (Token.CommentStyle = eCompilerDirective) or
+    ((Token.CommentStyle = eBracketStar) and (Copy(Token.SourceCode, 1, 3) = '(*$')) then
+    Exit;
+
+  Prev := Token.PriorToken;
+  if (Prev <> nil) and Prev.IsSolid then
+  begin
+    InsertSpacesBefore(Token, 1);
+    Result := True;
+  end;
 end;
 
 end.

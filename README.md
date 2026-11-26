@@ -194,7 +194,8 @@ Each preservation option defaults to `False`. To adapt an existing configuration
 | `Returns` | `PreserveLineBreaks` | Keeps existing line breaks and blank lines in the clarify layout passes, including the final newline if present. |
 | `Align` | `PreserveAssignmentAlignment` | Keeps existing groups of assignment operators, declaration colons, and constant declaration equals signs that share a column. Ordinary spacing still follows the spacing settings. |
 | `Comments` | `PreserveCommentText` | Keeps empty comments, tabs inside comments, and the original line endings inside multiline comments. |
-| `Comments` | `SpaceAfterDoubleSlash` | Uses one space before the body of ordinary `//` comments. Empty comments, separators, documentation markers, and formatter controls keep their original text. |
+| `Comments` | `SpaceAfterDoubleSlash` | Adds a space after `//` in ordinary comments with a missing separator. Existing whitespace, empty comments, separators, documentation markers, and formatter controls keep their original text. |
+| `Comments` | `SpaceBeforeInlineComment` | Adds a space when an inline comment touches the preceding code token. Existing spaces and tabs retain their alignment. |
 
 `PreserveLineBreaks` skips clarify line breaking and source transformations, including uses sorting and adding or removing `begin`/`end` blocks. `PreserveFileFormat` takes precedence over `ReturnChars`, and `PreserveAssignmentAlignment` takes precedence over `AlignAssign`, `AlignVars`, `AlignFields`, and `AlignConst`. The supplied profile enables `SpaceAfterDoubleSlash` as an explicit exception to comment text preservation.
 

@@ -55,7 +55,7 @@ uses
   SysUtils,
   { local }
   JcfStringUtils,
-  JcfSettings, SourceToken, Tokens, FormatFlags;
+  JcfSettings, SourceToken, Tokens, FormatFlags, TokenUtils;
 
 constructor TTabToSpace.Create;
 begin
@@ -78,6 +78,9 @@ begin
   if (lcSourceToken.TokenType = ttComment) and
     (FormatSettings.Comments.PreserveCommentText or
      ((lcSourceToken.CommentStyle = eDoubleSlash) and FormatSettings.Comments.SpaceAfterDoubleSlash)) then
+    Exit;
+
+  if FormatSettings.Comments.SpaceBeforeInlineComment and IsSpaceBeforeInlineComment(lcSourceToken) then
     Exit;
 
   { can't pass property as var parameter so ls local var is used
