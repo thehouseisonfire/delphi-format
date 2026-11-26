@@ -75,7 +75,9 @@ begin
   if not (lcSourceToken.TokenType in [ttWhiteSpace, ttComment]) then
     exit;
 
-  if (lcSourceToken.TokenType = ttComment) and FormatSettings.Comments.PreserveCommentText then
+  if (lcSourceToken.TokenType = ttComment) and
+    (FormatSettings.Comments.PreserveCommentText or
+     ((lcSourceToken.CommentStyle = eDoubleSlash) and FormatSettings.Comments.SpaceAfterDoubleSlash)) then
     Exit;
 
   { can't pass property as var parameter so ls local var is used

@@ -33,7 +33,7 @@ unit AlignAssign;
 
 interface
 
-uses SourceToken, AlignBase, SwitchableVisitor;
+uses SourceToken, AlignBase, SwitchableVisitor, ParseTreeNode, Tokens;
 
 type
 
@@ -58,11 +58,28 @@ type
     function IsIncludedInSettings: boolean; override;
   end;
 
-  TAlignExistingAssignments = class(TSwitchableVisitor)
+  TAlignExistingSeparators = class(TSwitchableVisitor)
   private
     fiLastGroupLine: Integer;
+    function AlignmentItem(const Token: TSourceToken): TParseTreeNode;
+    function NextDeclarationSeparator(const Token: TSourceToken;
+      const Item: TParseTreeNode): TSourceToken;
   protected
+    feSeparator: TTokenType;
     function EnabledVisitSourceToken(const pcNode: TObject): Boolean; override;
+  end;
+
+  TAlignExistingAssignments = class(TAlignExistingSeparators)
+  public
+    constructor Create; override;
+  end;
+
+  TAlignExistingDeclarationColons = class(TAlignExistingSeparators)
+  public
+    constructor Create; override;
+  end;
+
+  TAlignExistingConstantEquals = class(TAlignExistingSeparators)
   public
     constructor Create; override;
   end;
@@ -71,8 +88,7 @@ implementation
 
 uses
   { local}
-  Classes, Math, Tokens, FormatFlags, JcfSettings, TokenUtils,
-  ParseTreeNode, ParseTreeNodeType;
+  Classes, Math, FormatFlags, JcfSettings, TokenUtils, ParseTreeNodeType;
 
 { TAlignAssign }
 
@@ -139,53 +155,98 @@ end;
 constructor TAlignExistingAssignments.Create;
 begin
   inherited;
+  feSeparator := ttAssign;
   FormatFlags := FormatFlags + [eAlignAssign];
 end;
 
-function AssignmentList(const Token: TSourceToken): TParseTreeNode;
-var
-  Statement: TParseTreeNode;
-  LineStart, Prev: TSourceToken;
+constructor TAlignExistingDeclarationColons.Create;
 begin
-  Result := nil;
-  if not (Token.TokenType in AssignmentDirectives) or not Token.HasParentNode(nAssignment, 1) then
-    Exit;
-  Statement := Token.Parent.Parent;
-  if (Statement.NodeType <> nStatement) or (Statement.Parent.NodeType <> nStatementList) then
-    Exit;
-
-  LineStart := Token.OriginalLineStart;
-  if (LineStart = nil) or (LineStart <> Statement.FirstSolidLeaf) or
-    (LineStart.YPosition <> Token.YPosition) or not IsFirstSolidTokenOnLine(LineStart) then
-    Exit;
-
-  // An inline comment can prevent the indenter from moving the statement.
-  Prev := LineStart.PriorTokenWithExclusions([ttWhiteSpace]);
-  if (Prev = nil) or (Prev.TokenType = ttReturn) then
-    Result := Statement.Parent;
+  inherited;
+  feSeparator := ttColon;
+  FormatFlags := [eAllFormat, eAlignVars, eAlignField, eAlignConst];
 end;
 
-function NextLineAssignment(const Token: TSourceToken): TSourceToken;
+constructor TAlignExistingConstantEquals.Create;
+begin
+  inherited;
+  feSeparator := ttEquals;
+  FormatFlags := [eAllFormat, eAlignConst];
+end;
+
+function TAlignExistingSeparators.AlignmentItem(const Token: TSourceToken): TParseTreeNode;
 var
-  Next: TSourceToken;
+  Item: TParseTreeNode;
+  LineStart, ItemStart, Prev: TSourceToken;
+begin
+  Result := nil;
+  Item := Token.Parent;
+  case feSeparator of
+    ttAssign:
+      begin
+        if not (Token.TokenType in AssignmentDirectives) or (Item.NodeType <> nAssignment) then
+          Exit;
+        Item := Item.Parent;
+        if (Item.NodeType <> nStatement) or (Item.Parent.NodeType <> nStatementList) then
+          Exit;
+      end;
+    ttColon:
+      if (Token.TokenType <> ttColon) or
+        not (Item.NodeType in [nVarDecl, nConstDecl, nFieldDeclaration, nFormalParam]) then
+        Exit;
+    ttEquals:
+      if (Token.TokenType <> ttEquals) or (Item.NodeType <> nConstDecl) then
+        Exit;
+  end;
+
+  LineStart := Token.OriginalLineStart;
+  if (LineStart = nil) or (LineStart.YPosition <> Token.YPosition) or
+    not IsFirstSolidTokenOnLine(LineStart) then
+    Exit;
+
+  ItemStart := TSourceToken(Item.FirstSolidLeaf);
+  if (ItemStart = nil) or (ItemStart.YPosition <> Token.YPosition) or
+    (ItemStart.OriginalLineStart <> LineStart) then
+    Exit;
+  // The first formal parameter can share the heading's line.
+  if (LineStart <> ItemStart) and ((Item.NodeType <> nFormalParam) or
+    (ItemStart.PriorSolidToken <> Item.Parent.FirstSolidLeaf)) then
+    Exit;
+
+  // An inline comment can prevent the indenter from moving the line.
+  Prev := LineStart.PriorTokenWithExclusions([ttWhiteSpace]);
+  if (Prev = nil) or (Prev.TokenType = ttReturn) then
+    Result := Item;
+end;
+
+function TAlignExistingSeparators.NextDeclarationSeparator(const Token: TSourceToken;
+  const Item: TParseTreeNode): TSourceToken;
+var
+  Next, Last: TSourceToken;
   Error: string;
   Flags: TFormatFlags;
   Enabled: Boolean;
 begin
   Result := nil;
+  Last := Token;
   Next := Token.NextSolidTokenOrComment;
-  while (Next <> nil) and (Next.YPosition = Token.YPosition) do
+  // A declaration can continue on several lines before its next sibling.
+  while (Next <> nil) and ((Next.YPosition = Last.YPosition) or
+    ((feSeparator <> ttAssign) and Next.HasParentNode(Item))) do
   begin
-    if (Next.TokenType = ttComment) and
-      ((Next.CommentStyle = eCompilerDirective) or
-       ReadCommentJcfFlags(Next.SourceCode, Error, Flags, Enabled)) then
-      Exit;
+    if Next.TokenType = ttComment then
+    begin
+      if (Next.CommentStyle = eCompilerDirective) or
+        ReadCommentJcfFlags(Next.SourceCode, Error, Flags, Enabled) then
+        Exit;
+    end
+    else
+      Last := Next;
     Next := Next.NextSolidTokenOrComment;
   end;
-  while (Next <> nil) and (Next.YPosition = Token.YPosition + 1) and
-    (Next.TokenType <> ttComment) do
+  while (Next <> nil) and (Next.YPosition = Last.YPosition + 1) and
+    (Next.OriginalYPosition = Last.OriginalYPosition + 1) and (Next.TokenType <> ttComment) do
   begin
-    if Next.TokenType in AssignmentDirectives then
+    if AlignmentItem(Next) <> nil then
     begin
       Result := Next;
       Exit;
@@ -194,46 +255,64 @@ begin
   end;
 end;
 
-function TAlignExistingAssignments.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
+function TAlignExistingSeparators.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
 var
-  Token, Current, Prev: TSourceToken;
-  Statements: TParseTreeNode;
+  Token, Current, Prev, ItemStart: TSourceToken;
+  Item, CurrentItem: TParseTreeNode;
   Group: TList;
-  I, Column: Integer;
-  Padded: Boolean;
+  I, Column, Gap, FirstGap, OriginalOffset, CurrentOffset, Padding: Integer;
+  Padded, FormalParams: Boolean;
 begin
   Result := False;
   Token := TSourceToken(pcNode);
   if Token.YPosition <= fiLastGroupLine then
     Exit;
-  Statements := AssignmentList(Token);
-  if Statements = nil then
+  Item := AlignmentItem(Token);
+  if Item = nil then
     Exit;
 
   Column := 0;
+  FormalParams := Item.NodeType = nFormalParam;
+  FirstGap := -1;
   Padded := False;
   Group := TList.Create;
   try
     Current := Token;
+    CurrentItem := Item;
     repeat
       Group.Add(Current);
-      Column := Max(Column, Current.XPosition - Current.OriginalLineStart.XPosition);
-      Column := Max(Column, Current.OriginalXPosition - Current.OriginalLineStart.OriginalXPosition);
+      ItemStart := TSourceToken(CurrentItem.FirstSolidLeaf);
+      CurrentOffset := Current.XPosition - ItemStart.XPosition;
+      OriginalOffset := Current.OriginalXPosition - ItemStart.OriginalXPosition;
+      if FormalParams then
+        // Parameters can start at different columns within the same heading.
+        Column := Max(Column, CurrentOffset - OriginalOffset)
+      else
+        Column := Max(Column, Max(CurrentOffset, OriginalOffset));
       Prev := Current.PriorSolidToken;
-      Padded := Padded or (Current.OriginalXPosition > Prev.OriginalXPosition +
-        Length(Prev.SourceCode) + 1);
+      Gap := Current.OriginalXPosition - Prev.OriginalXPosition - Length(Prev.SourceCode);
+      if FirstGap < 0 then
+        FirstGap := Gap;
+      // Colons can be deliberately aligned with only a single extra space.
+      Padded := Padded or (Gap > 1) or ((feSeparator = ttColon) and (Gap <> FirstGap));
       fiLastGroupLine := Current.YPosition;
-      Current := NextLineAssignment(Current);
-    until (Current = nil) or (AssignmentList(Current) <> Statements) or
-      (Current.OriginalYPosition <> Token.OriginalYPosition + Group.Count) or
+      Current := NextDeclarationSeparator(Current, CurrentItem);
+      if Current = nil then
+        Break;
+      CurrentItem := AlignmentItem(Current);
+    until (CurrentItem.NodeType <> Item.NodeType) or (CurrentItem.Parent <> Item.Parent) or
       (Current.OriginalXPosition <> Token.OriginalXPosition);
 
     if Padded and (Group.Count > 1) then
       for I := 0 to Group.Count - 1 do
       begin
         Current := TSourceToken(Group[I]);
-        if Column + Current.OriginalLineStart.XPosition > Current.XPosition then
-          InsertSpacesBefore(Current, Column + Current.OriginalLineStart.XPosition - Current.XPosition);
+        ItemStart := TSourceToken(AlignmentItem(Current).FirstSolidLeaf);
+        Padding := Column + ItemStart.XPosition - Current.XPosition;
+        if FormalParams then
+          Inc(Padding, Current.OriginalXPosition - ItemStart.OriginalXPosition);
+        if Padding > 0 then
+          InsertSpacesBefore(Current, Padding);
       end;
   finally
     Group.Free;

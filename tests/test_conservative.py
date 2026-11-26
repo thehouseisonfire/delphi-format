@@ -62,6 +62,36 @@ class ConservativeFormattingTests(unittest.TestCase):
     def test_assignment_alignment_and_if_else_chain(self):
         self.check_fixture("layout")
 
+    def test_existing_declaration_alignment(self):
+        self.check_fixture("declarations")
+
+    def test_nested_typed_constant_initializer_alignment(self):
+        self.check_fixture("constant_initializers")
+
+    def test_double_slash_comment_spacing(self):
+        self.check_fixture("double_slash")
+
+    def test_double_slash_comment_spacing_in_windows_1252(self):
+        self.check_fixture("double_slash", encoding="cp1252", newline="\r\n")
+
+    def test_double_slash_spacing_is_opt_in(self):
+        config = ElementTree.parse(CONFIG)
+        comments = config.getroot().find("Comments")
+        comments.remove(comments.find("SpaceAfterDoubleSlash"))
+        config_path = self.work / "format.cfg"
+        config.write(config_path)
+
+        source = b"program CommentSpacing;\nbegin\n  //Unchanged\nend.\n"
+        self.source.write_bytes(source)
+        self.run_formatter("-inplace", config=config_path)
+        self.assertEqual(self.source.read_bytes(), source)
+
+    def test_whitespace_only_double_slash_comment_is_preserved(self):
+        source = b"program EmptyComment;\nbegin\n  //\t\nend.\n"
+        self.source.write_bytes(source)
+        self.run_formatter("-inplace")
+        self.assertEqual(self.source.read_bytes(), source)
+
     def test_inline_chained_conditionals_keep_their_lines_and_case(self):
         self.check_fixture("chained_conditionals")
 

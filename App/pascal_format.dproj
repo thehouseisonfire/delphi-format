@@ -226,6 +226,7 @@ $(PostBuildEvent)]]></PostBuildEvent>
         <DCCReference Include="..\Process\Returns\ReturnsAfterFinalEnd.pas"/>
         <DCCReference Include="..\Parse\PreProcessor\PreProcessorParseTree.pas"/>
         <DCCReference Include="..\Process\RemoveEmptyComment.pas"/>
+        <DCCReference Include="..\Process\Spacing\SpaceAfterDoubleSlash.pas"/>
         <DCCReference Include="..\Process\Returns\RemoveConsecutiveReturns.pas"/>
         <DCCReference Include="..\Process\Transform\UsesClauseFindReplace.pas"/>
         <DCCReference Include="..\Process\Transform\UsesClauseInsert.pas"/>

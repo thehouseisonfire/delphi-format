@@ -660,7 +660,8 @@ function ContinuationAnchor(const pt: TSourceToken): TSourceToken;
 const
   PrefixedExpressions = [nAssignment, nVariableInit, nIfCondition, nLoopHeaderExpr,
     nBlockHeaderExpr];
-  ContinuationNodes = [nExpression, nActualParams, nFormalParams, nPropertyParameterList];
+  ContinuationNodes = [nExpression, nActualParams, nFormalParams, nPropertyParameterList,
+    nConstDecl, nArrayConstant, nRecordConstant, nRecordFieldConstant];
 var
   Section: TParseTreeNode;
   Start, Candidate: TSourceToken;

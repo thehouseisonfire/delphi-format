@@ -192,10 +192,11 @@ Each preservation option defaults to `False`. To adapt an existing configuration
 | `File` | `PreserveFileFormat` | Preserves the encoding of BOM-less ASCII-compatible files, preserves a UTF-8 BOM when present, and uses the input’s LF or CRLF convention for output. |
 | `Indent` | `PreserveContinuationIndent` | Moves continuation lines with their enclosing code. Existing token-column alignments also follow spacing changes on the anchor line. |
 | `Returns` | `PreserveLineBreaks` | Keeps existing line breaks and blank lines in the clarify layout passes, including the final newline if present. |
-| `Align` | `PreserveAssignmentAlignment` | Keeps existing groups of consecutive assignments that share an operator column. Ordinary assignment spacing still follows the spacing settings. |
+| `Align` | `PreserveAssignmentAlignment` | Keeps existing groups of assignment operators, declaration colons, and constant declaration equals signs that share a column. Ordinary spacing still follows the spacing settings. |
 | `Comments` | `PreserveCommentText` | Keeps empty comments, tabs inside comments, and the original line endings inside multiline comments. |
+| `Comments` | `SpaceAfterDoubleSlash` | Uses one space before the body of ordinary `//` comments. Empty comments, separators, documentation markers, and formatter controls keep their original text. |
 
-`PreserveLineBreaks` skips clarify line breaking and source transformations, including uses sorting and adding or removing `begin`/`end` blocks. `PreserveFileFormat` takes precedence over `ReturnChars`, and `PreserveAssignmentAlignment` takes precedence over `AlignAssign`.
+`PreserveLineBreaks` skips clarify line breaking and source transformations, including uses sorting and adding or removing `begin`/`end` blocks. `PreserveFileFormat` takes precedence over `ReturnChars`, and `PreserveAssignmentAlignment` takes precedence over `AlignAssign`, `AlignVars`, `AlignFields`, and `AlignConst`. The supplied profile enables `SpaceAfterDoubleSlash` as an explicit exception to comment text preservation.
 
 The profile disables capitalization and conditional preprocessing. With capitalization disabled, built-in types keep their original spelling, including `String` and `string`.
 

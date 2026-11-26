@@ -104,7 +104,8 @@ end;
 
 function TAlignField.IsIncludedInSettings: boolean;
 begin
-  Result := ( not FormatSettings.Obfuscate.Enabled) and FormatSettings.Align.AlignField;
+  Result := ( not FormatSettings.Obfuscate.Enabled) and FormatSettings.Align.AlignField and
+    not FormatSettings.Align.PreserveAssignmentAlignment;
 end;
 
 function TAlignField.IsTokenInContext(const pt: TSourceToken): boolean;

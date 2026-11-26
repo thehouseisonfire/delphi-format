@@ -40,6 +40,7 @@ type
   TSetComments = class(TSetBase)
   private
     fbPreserveCommentText: Boolean;
+    fbSpaceAfterDoubleSlash: Boolean;
     fbRemoveEmptyDoubleSlashComments: boolean;
     fbRemoveEmptyCurlyBraceComments: boolean;
 
@@ -54,6 +55,7 @@ type
       read fbRemoveEmptyDoubleSlashComments write fbRemoveEmptyDoubleSlashComments;
     property RemoveEmptyCurlyBraceComments: boolean
       read fbRemoveEmptyCurlyBraceComments write fbRemoveEmptyCurlyBraceComments;
+    property SpaceAfterDoubleSlash: Boolean read fbSpaceAfterDoubleSlash write fbSpaceAfterDoubleSlash;
     property PreserveCommentText: Boolean read fbPreserveCommentText write fbPreserveCommentText;
   end;
 
@@ -61,6 +63,7 @@ implementation
 
 const
   REG_PRESERVE_COMMENT_TEXT = 'PreserveCommentText';
+  REG_SPACE_AFTER_DOUBLE_SLASH = 'SpaceAfterDoubleSlash';
   REG_REMOVE_EMPTY_DOUBLE_SLASH_COMMENTS = 'RemoveEmptyDoubleSlashComments';
   REG_REMOVE_EMPTY_CURLY_BRACE_COMMENTS  = 'RemoveEmptyCurlyBraceComments';
 
@@ -74,6 +77,7 @@ procedure TSetComments.ReadFromStream(const pcStream: TSettingsInput);
 begin
   Assert(pcStream <> nil);
   fbPreserveCommentText := pcStream.Read(REG_PRESERVE_COMMENT_TEXT, False);
+  fbSpaceAfterDoubleSlash := pcStream.Read(REG_SPACE_AFTER_DOUBLE_SLASH, False);
 
   fbRemoveEmptyDoubleSlashComments :=
     pcStream.Read(REG_REMOVE_EMPTY_DOUBLE_SLASH_COMMENTS, True);
@@ -85,6 +89,7 @@ procedure TSetComments.WriteToStream(const pcOut: TSettingsOutput);
 begin
   Assert(pcOut <> nil);
   pcOut.Write(REG_PRESERVE_COMMENT_TEXT, fbPreserveCommentText);
+  pcOut.Write(REG_SPACE_AFTER_DOUBLE_SLASH, fbSpaceAfterDoubleSlash);
 
   pcOut.Write(REG_REMOVE_EMPTY_DOUBLE_SLASH_COMMENTS, fbRemoveEmptyDoubleSlashComments);
   pcOut.Write(REG_REMOVE_EMPTY_CURLY_BRACE_COMMENTS, fbRemoveEmptyCurlyBraceComments);

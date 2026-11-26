@@ -73,7 +73,8 @@ begin
 
   case lcSourceToken.CommentStyle of
   eDoubleSlash:
-    if FormatSettings.Comments.RemoveEmptyDoubleSlashComments then
+    if FormatSettings.Comments.RemoveEmptyDoubleSlashComments and
+      not FormatSettings.Comments.SpaceAfterDoubleSlash then
     begin
       lsCommentText := StrAfter('//', lcSourceToken.SourceCode);
       lsCommentText := Trim(lsCommentText);

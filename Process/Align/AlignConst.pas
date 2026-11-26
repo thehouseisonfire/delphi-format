@@ -69,7 +69,8 @@ end;
 
 function TAlignConst.IsIncludedInSettings: boolean;
 begin
-  Result := ( not FormatSettings.Obfuscate.Enabled) and FormatSettings.Align.AlignConst;
+  Result := ( not FormatSettings.Obfuscate.Enabled) and FormatSettings.Align.AlignConst and
+    not FormatSettings.Align.PreserveAssignmentAlignment;
 end;
 
 { a token that ends an const block }

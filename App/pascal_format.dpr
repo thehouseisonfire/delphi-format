@@ -129,6 +129,7 @@ uses
   ReturnsAfterFinalEnd in '..\Process\Returns\ReturnsAfterFinalEnd.pas',
   PreProcessorParseTree in '..\Parse\PreProcessor\PreProcessorParseTree.pas',
   RemoveEmptyComment in '..\Process\RemoveEmptyComment.pas',
+  SpaceAfterDoubleSlash in '..\Process\Spacing\SpaceAfterDoubleSlash.pas',
   RemoveConsecutiveReturns in '..\Process\Returns\RemoveConsecutiveReturns.pas',
   UsesClauseFindReplace in '..\Process\Transform\UsesClauseFindReplace.pas',
   UsesClauseInsert in '..\Process\Transform\UsesClauseInsert.pas',

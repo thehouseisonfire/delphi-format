@@ -146,7 +146,8 @@ end;
 
 function TAlignVars.IsIncludedInSettings: boolean;
 begin
-  Result := ( not FormatSettings.Obfuscate.Enabled) and FormatSettings.Align.AlignVar;
+  Result := ( not FormatSettings.Obfuscate.Enabled) and FormatSettings.Align.AlignVar and
+    not FormatSettings.Align.PreserveAssignmentAlignment;
 end;
 
 

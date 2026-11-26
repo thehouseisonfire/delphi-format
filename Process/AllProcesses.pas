@@ -97,7 +97,7 @@ uses
   { spacing }
   TabToSpace, SpaceToTab, MaxSpaces,
   NoSpaceAfter, NoSpaceBefore, SingleSpaceBefore, SingleSpaceAfter,
-  SpaceBeforeColon, RemoveSpaceAtLineEnd, VisitStripEmptySpace,
+  SpaceBeforeColon, SpaceAfterDoubleSlash, RemoveSpaceAtLineEnd, VisitStripEmptySpace,
   MoveSpaceToBeforeColon,
   {indent }
   VisitSetNesting, Indenter, LongLineBreaker,
@@ -210,6 +210,8 @@ begin
     if FormatSettings.Align.PreserveAssignmentAlignment then
     begin
       ApplyVisitorType(TVisitSetXY);
+      ApplyVisitorType(TAlignExistingDeclarationColons, [TVisitSetXY]);
+      ApplyVisitorType(TAlignExistingConstantEquals, [TVisitSetXY]);
       ApplyVisitorType(TAlignExistingAssignments);
     end;
     Indent;
@@ -311,6 +313,7 @@ begin
   ApplyVisitorType(TVisitStripEmptySpace);
 
   ApplyVisitorType(TSpaceBeforeColon);
+  ApplyVisitorType(TSpaceAfterDoubleSlash);
   if FormatSettings.Indent.PreserveContinuationIndent or
     FormatSettings.Align.PreserveAssignmentAlignment then
     ApplyVisitorType(TMoveSpaceToBeforeColon);

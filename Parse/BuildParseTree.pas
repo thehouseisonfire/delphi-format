@@ -4444,12 +4444,14 @@ begin
 
   Recognise(ttOpenSquareBracket);
   repeat
+    PushNode(nFormalParam);
     if (fcTokenList.FirstSolidTokenType in [ttConst, ttConstref, ttVar, ttOut]) then
       Recognise([ttConst, ttConstref, ttVar, ttOut]);
 
     RecogniseIdentList(False);
     Recognise(ttColon);
     RecogniseTypeId;
+    PopNode;
 
     if fcTokenList.FirstSolidTokenType = ttSemicolon then
       Recognise(ttSemicolon)
