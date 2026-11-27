@@ -72,6 +72,17 @@ class ConservativeFormattingTests(unittest.TestCase):
                 self.assertNotIn(b"AccessViolation", result.stdout + result.stderr)
                 self.assertEqual(self.source.read_bytes(), source)
 
+    def test_class_var_sections_before_properties(self):
+        self.check_fixture("class_var_boundaries")
+
+    def test_variable_sections_still_require_field_declarations(self):
+        for text in ("class var Field Integer;", "var Field: Integer property X: Integer read Field;"):
+            with self.subTest(text=text):
+                source = f"program Demo; type TDemo = class {text} end; begin end.\n".encode()
+                self.source.write_bytes(source)
+                self.run_formatter("-inplace", success=False)
+                self.assertEqual(self.source.read_bytes(), source)
+
     def test_assignment_alignment_and_if_else_chain(self):
         self.check_fixture("layout")
 

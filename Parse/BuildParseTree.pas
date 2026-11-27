@@ -295,6 +295,13 @@ uses
 
 const
   UPDATE_INTERVAL = 512;
+  CLASS_MEMBER_START = [ttProcedure, ttFunction, ttConstructor, ttDestructor,
+    ttProperty, ttClass, ttConst, ttType, ttVar, ttOpenSquareBracket];
+
+function ClassVarBoundaries: TTokenTypeSet;
+begin
+  Result := CLASS_MEMBER_START + ClassVisibility + [ttStrict, ttEnd];
+end;
 
 {------------------------------------------------------------------------------
     standard overrides }
@@ -1940,7 +1947,14 @@ begin
     ttConstructor:
       RecogniseConstructorHeading(True);
     ttClass:
-      RecogniseRecordStaticItem;
+      if fcTokenList.SolidTokenType(2) = ttVar then
+      begin
+        RecogniseClassVars;
+        lcNextToken := fcTokenList.FirstSolidToken;
+        Continue;
+      end
+      else
+        RecogniseRecordStaticItem;
     ttProperty:
       RecogniseProperty;
     else
@@ -1976,6 +1990,8 @@ begin
   lcNextItem := fcTokenList.SolidToken(2);
 
   case lcNextItem.TokenType of
+  ttProperty:
+    RecogniseProperty;
   ttOperator:
     RecogniseClassOperator(False);
   ttProcedure:
@@ -1991,7 +2007,8 @@ begin
     PopNode;
   end;
   else
-    RecogniseClassVars;
+    Recognise(ttClass);
+    Recognise([ttOperator, ttProcedure, ttFunction]);
   end;
 end;
 
@@ -2149,7 +2166,7 @@ var
 begin
   leEndVarSection := END_VAR_SECTION;
   if pbClassVars then
-    leEndVarSection := leEndVarSection + ClassVisibility;
+    leEndVarSection := leEndVarSection + ClassVarBoundaries;
 
   PushNode(nVarSection);
 
@@ -2167,21 +2184,20 @@ begin
 end;
 
 procedure TBuildParseTree.RecogniseClassVars;
-var
-  lbHasVars: Boolean;
 begin
   PushNode(nClassVars);
 
   Recognise(ttClass);
   Recognise(ttVar);
 
-  // can be an empty section
-  lbHasVars := True;
-  if fcTokenList.FirstSolidTokenType in ClassVisibility + [ttEnd] then
-    lbHasVars := False;
-
-  if lbHasVars then
+  // Delphi also permits an empty class var section.
+  while not (fcTokenList.FirstSolidTokenType in ClassVarBoundaries + [ttCase]) do
+  begin
     RecogniseVarDecl(False);
+    if fcTokenList.FirstSolidTokenType = ttEnd then
+      Break;
+    Recognise(ttSemicolon);
+  end;
 
   PopNode;
 end;
@@ -4232,10 +4248,6 @@ begin
 end;
 
 procedure TBuildParseTree.RecogniseClassDeclarations(const pbInterface: boolean);
-const
-  // can declare thse things in a class
-  CLASS_DECL_WORDS = [ttProcedure, ttFunction,
-    ttConstructor, ttDestructor, ttProperty, ttClass, ttConst, ttType, ttVar];
 var
   lc: TSourceToken;
   lbStarted: boolean;
@@ -4270,7 +4282,7 @@ begin
    }
   lbStarted := False;
 
-  while (fcTokenList.FirstSolidTokenType in (CLASS_DECL_WORDS + [ttOpenSquareBracket])) or
+  while (fcTokenList.FirstSolidTokenType in CLASS_MEMBER_START) or
     (fcTokenList.FirstSolidWordType in IdentifierTypes) do
   begin
     // only make this node if it will have children
@@ -4317,7 +4329,10 @@ begin
         ttFunction:
           RecogniseFunctionHeading(False, True);
         ttVar:
+        begin
           RecogniseClassVars;
+          lbHasTrailingSemicolon := False;
+        end;
         ttProperty:
           RecogniseProperty;
         ttConstructor:
@@ -4356,7 +4371,7 @@ begin
       lbHasTrailingSemicolon := False;
     end;
     else
-      if lc.TokenType in CLASS_DECL_WORDS + [ttEnd] then
+      if lc.TokenType in CLASS_MEMBER_START + [ttEnd] then
         break
       // vars start with an identifier
       else if lc.TokenType in IdentiferTokens then
