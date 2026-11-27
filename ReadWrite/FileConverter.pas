@@ -61,15 +61,14 @@ type
     fbYesAll: boolean;
     fbGuiMessages: Boolean;
     fbAbort: boolean;
-    fbFileError: Boolean;
-    fiConvertCount: integer;
+    fiFormattedCount, fiUnchangedCount, fiSkippedCount, fiFailedCount: Integer;
+    fiDirectoryErrors: Integer;
 
     procedure SendStatusMessage(const psUnit, psMessage: string;
       const peMessageType: TStatusMessageType;
       const piY, piX: integer);
 
-    procedure GetFileNames(const psDir: string; psFiles: TStrings);
-    procedure GetDirNames(const psDir: string; psFiles: TStrings);
+    procedure GetDirectoryEntries(const psDir: string; psFiles, psDirectories: TStrings);
 
     function GetOnStatusMessage: TStatusMessageProc;
     procedure SetOnStatusMessage(const Value: TStatusMessageProc);
@@ -136,8 +135,6 @@ begin
 end;
 
 function TFileConverter.PreProcessChecks(const psInputFileName: string): boolean;
-var
-  lsTemp: string;
 begin
   Result := False;
 
@@ -163,16 +160,13 @@ begin
     exit;
   end;
 
-  if (SourceMode <> fmSingleFile) then
-    lsTemp := PathExtractFileNameNoExt(psInputFileName);
-
   { all kinds of chaos ensues if you work with readonly files,
     for e.g. you can rename them to .bak, but on the next run you will be unable to delete the old .bak files.
     They are only safe when the source is read not written, ie "output to separate file" backup mode
   }
   if (BackupMode <> cmSeparateOutput) and (FileIsReadOnly(psInputFileName)) then
   begin
-    WriteLn(ErrOutput, 'File: ' + psInputFileName + ' cannot be processed as it is read only');
+    SendStatusMessage(psInputFileName, 'The file is read-only', mtInputError, -1, -1);
     exit;
   end;
 
@@ -278,20 +272,21 @@ procedure TFileConverter.ProcessFile(const psInputFileName, psOutputFileName: st
 
 var
   lsOut, lsTemp, lsSourceCode: string;
-  lbPreserveFileFormat: Boolean;
+  lbPreserveFileFormat, lbChanged: Boolean;
   leContentType: TFileContentType;
   leSourceReturns, lePreviousReturns: TReturnChars;
 begin
-  if not PreProcessChecks(psInputFileName) then
-  begin
-    fbFileError := True;
-    Exit;
-  end;
-
-  SendStatusMessage(psInputFileName, 'Formatting file ' + psInputFileName,
-    mtProgress, -1, -1);
   fsOriginalFileName := psInputFileName;
+  fsOutFileName := '';
   try
+    if not PreProcessChecks(psInputFileName) then
+    begin
+      Inc(fiFailedCount);
+      Exit;
+    end;
+
+    SendStatusMessage(psInputFileName, 'Formatting file ' + psInputFileName,
+      mtProgress, -1, -1);
     lbPreserveFileFormat := FormatSettings.FileSettings.PreserveFileFormat;
     lePreviousReturns := FormatSettings.Returns.ReturnChars;
     try
@@ -312,7 +307,7 @@ begin
 
     if fcConverter.ConvertError then
     begin
-      fbFileError := True;
+      Inc(fiFailedCount);
       Exit;
     end;
 
@@ -323,7 +318,8 @@ begin
       fsOutFileName := psInputFileName;
 
     // Stage the complete output beside its destination before replacing anything.
-    if (BackupMode = cmSeparateOutput) or (lsSourceCode <> fcConverter.OutputCode) then
+    lbChanged := lsSourceCode <> fcConverter.OutputCode;
+    if (BackupMode = cmSeparateOutput) or lbChanged then
     begin
       if (BackupMode <> cmInPlace) and (lsOut = '') then
         raise Exception.Create('No output/backup file specified');
@@ -341,11 +337,14 @@ begin
           DeleteFile(lsTemp);
       end;
     end;
-    Inc(fiConvertCount);
+    if lbChanged then
+      Inc(fiFormattedCount)
+    else
+      Inc(fiUnchangedCount);
   except
     on E: Exception do
     begin
-      fbFileError := True;
+      Inc(fiFailedCount);
       SendStatusMessage(psInputFileName, E.Message, mtException, -1, -1);
     end;
   end;
@@ -353,125 +352,138 @@ end;
 
 procedure TFileConverter.ProcessDirectory(const psDir: string);
 var
-  lsMessage: string;
-  lsNames:   TStringList;
-  lsDir:     string;
-  liLoop:    integer;
+  lsFiles, lsDirectories: TStringList;
+  lsDir: string;
+  I: Integer;
 begin
-  if not DirectoryExists(psDir) then
-  begin
-    SendStatusMessage('', 'The directory ' + psDir + ' does not exist',
-      mtInputError, -1, -1);
-    exit;
-  end;
-
   lsDir := IncludeTrailingPathDelimiter(psDir);
+  SendStatusMessage(psDir, 'Processing directory', mtProgress, -1, -1);
 
-  lsMessage := 'Processing directory ' + lsDir;
-  //if Settings.Log.LogLevel in [eLogFiles, eLogTokens] then
-  WriteLn(ErrOutput, lsMessage);
-  SendStatusMessage('', lsMessage, mtProgress, -1, -1);
-
-  lsNames := TStringList.Create;
-  try { finally free }
-    GetFileNames(lsDir, lsNames);
-
-    for liLoop := 0 to lsNames.Count - 1 do
-    begin
-      ProcessFile(lsDir + lsNames[liLoop], '');
-      if fbAbort then
-        break;
-    end;
-
-    { all subdirs }
-    if SourceMode = fmDirectoryRecursive then
-    begin
-      lsNames.Clear;
-      GetDirNames(lsDir, lsNames);
-
-      for liLoop := 0 to lsNames.Count - 1 do
+  lsFiles := TStringList.Create;
+  lsDirectories := TStringList.Create;
+  try
+    try
+      if not DirectoryExists(psDir) then
+        raise Exception.Create('Directory does not exist');
+      {$IFDEF UNIX}
+      if fpAccess(PChar(psDir), R_OK or X_OK) <> 0 then
+        RaiseLastOSError;
+      {$ENDIF}
+      GetDirectoryEntries(lsDir, lsFiles, lsDirectories);
+    except
+      on E: Exception do
       begin
-        ProcessDirectory(lsDir + lsNames[liLoop]);
-        if fbAbort then
-          break;
+        Inc(fiDirectoryErrors);
+        SendStatusMessage(psDir, E.Message, mtInputError, -1, -1);
       end;
     end;
 
+    for I := 0 to lsFiles.Count - 1 do
+    begin
+      if fbAbort then
+        Exit;
+      ProcessFile(lsDir + lsFiles[I], '');
+    end;
+
+    for I := 0 to lsDirectories.Count - 1 do
+    begin
+      if fbAbort then
+        Exit;
+      ProcessDirectory(lsDir + lsDirectories[I]);
+    end;
   finally
-    lsNames.Free;
+    lsDirectories.Free;
+    lsFiles.Free;
   end;
 end;
 
-procedure TFileConverter.GetFileNames(const psDir: string; psFiles: TStrings);
+procedure TFileConverter.GetDirectoryEntries(const psDir: string; psFiles, psDirectories: TStrings);
 var
-  rSearch: TSearchRec;
-  lsName, lsExt, lsSearch: string;
-  bDone:   boolean;
-begin
-  Assert(psDir <> '');
-  Assert(psFiles <> nil);
-
-  { for all pas files in the dir }
-  {$IFDEF FPC}
-  lsSearch := psDir + AllFilesMask;
-  {$ELSE}
-  lsSearch := psDir + '*.*';
+  Search: TSearchRec;
+  Status: Integer;
+  Name, Ext, Suffix: string;
+  SpecialEntry: Boolean;
+  {$IFDEF UNIX}
+  Info: Stat;
   {$ENDIF}
-  FillChar(rSearch{%H-}, Sizeof(TSearchRec), 0);
-  bDone := (FindFirst(lsSearch, 0, rSearch) <> 0);
-
-  while not bDone do
-  begin
-    lsName := rSearch.Name;
-    Assert(lsName <> '');
-    if (rSearch.Attr and faDirectory > 0) then
-      continue;
-
-    lsExt := ExtractFileExt(lsName);
-    if FormatSettings.Clarify.ExtensionIsFormatted(lsExt) then
-      psFiles.Add(lsName);
-
-    bDone := (FindNext(rSearch) <> 0);
-    Assert(bDone or (rSearch.Name <> lsName));
-  end;
-  FindClose(rSearch);
-end;
-
-procedure TFileConverter.GetDirNames(const psDir: string; psFiles: TStrings);
-var
-  rSearch:  TSearchRec;
-  lsSearch: string;
-  bDone:    boolean;
-begin
-  Assert(psDir <> '');
-  Assert(psFiles <> nil);
-
-  {$IFDEF FPC}
-  lsSearch := psDir + AllFilesMask;
-  {$ELSE}
-  lsSearch := psDir + '*.*';
+  {$IFDEF MSWINDOWS}
+  Attributes: DWORD;
   {$ENDIF}
-
-  FillChar(rSearch{%H-}, Sizeof(TSearchRec), 0);
-  bDone := (FindFirst(lsSearch, faDirectory, rSearch) <> 0);
-
-  while not bDone do
+begin
+  Status := SysUtils.FindFirst(psDir + '*', faAnyFile, Search);
+  if Status <> 0 then
   begin
-    if (rSearch.Attr and faDirectory > 0) and
-      (rSearch.Name <> '.') and (rSearch.Name <> '..') then
-      psFiles.Add(rSearch.Name);
-
-    bDone := (FindNext(rSearch) <> 0);
+    {$IFDEF MSWINDOWS}
+    if (Status <> ERROR_FILE_NOT_FOUND) and (Status <> ERROR_NO_MORE_FILES) then
+      raise EOSError.Create(SysErrorMessage(Status));
+    {$ENDIF}
+    Exit;
   end;
-  FindClose(rSearch);
-end;
 
+  try
+    repeat
+      Name := Search.Name;
+      if (Name <> '.') and (Name <> '..') then
+      begin
+        try
+          SpecialEntry := False;
+          {$IFDEF UNIX}
+          // FindFirst can report a directory link as a directory on FPC.
+          if fpLStat(PChar(psDir + Name), Info) <> 0 then
+            RaiseLastOSError;
+          SpecialEntry := not (fpS_ISREG(Info.st_mode) or fpS_ISDIR(Info.st_mode));
+          {$ENDIF}
+          {$IFDEF MSWINDOWS}
+          Attributes := Windows.GetFileAttributes(PChar(psDir + Name));
+          if Attributes = INVALID_FILE_ATTRIBUTES then
+            RaiseLastOSError;
+          SpecialEntry := (Attributes and FILE_ATTRIBUTE_REPARSE_POINT) <> 0;
+          {$ENDIF}
+          if SpecialEntry or ((Search.Attr and (faHidden or faSysFile)) <> 0) then
+            Inc(fiSkippedCount)
+          else if (Search.Attr and faDirectory) <> 0 then
+          begin
+            if SourceMode = fmDirectoryRecursive then
+              psDirectories.Add(Name);
+          end
+          else
+          begin
+            Ext := ExtractFileExt(Name);
+            Suffix := ExtractFileExt(ChangeFileExt(Name, ''));
+            // Batch output and backup files must not be processed as sources.
+            if FormatSettings.Clarify.ExtensionIsFormatted(Ext) and
+              not (SameText(Suffix, '.bak') or SameText(Suffix, '.fmt')) then
+              psFiles.Add(Name)
+            else
+              Inc(fiSkippedCount);
+          end;
+        except
+          on E: Exception do
+          begin
+            Inc(fiFailedCount);
+            SendStatusMessage(psDir + Name, E.Message, mtInputError, -1, -1);
+          end;
+        end;
+      end;
+      Status := SysUtils.FindNext(Search);
+    until Status <> 0;
+    {$IFDEF MSWINDOWS}
+    if Status <> ERROR_NO_MORE_FILES then
+      raise EOSError.Create(SysErrorMessage(Status));
+    {$ENDIF}
+  finally
+    SysUtils.FindClose(Search);
+  end;
+end;
 
 procedure TFileConverter.Convert;
 begin
   fbAbort := False;
-  fbFileError := False;
-  fiConvertCount := 0;
+  fiFormattedCount := 0;
+  fiUnchangedCount := 0;
+  fiSkippedCount := 0;
+  fiFailedCount := 0;
+  fiDirectoryErrors := 0;
 
   { all processors must check thier inclusion settings
     as this may have changed from the UI }
@@ -499,27 +511,13 @@ procedure TFileConverter.FinalSummary;
 var
   lsMessage: string;
 begin
-  if fiConvertCount = 0 then
-  begin
-    if ConvertError then
-      lsMessage := 'Aborted due to error'
-    else
-      lsMessage := 'Nothing done';
-  end
-  else if fbAbort then
-    lsMessage := 'Aborted after ' + DescribeFileCount(fiConvertCount)
-  else if fiConvertCount > 1 then
-    lsMessage := 'Finished processing ' + DescribeFileCount(fiConvertCount)
-  else
-    lsMessage := '';
-
-  if lsMessage <> '' then
-  begin
-    SendStatusMessage('', lsMessage, mtProgress, -1, -1);
-
-    WriteLn(ErrOutput);
-    WriteLn(ErrOutput, lsMessage);
-  end;
+  lsMessage := Format('Files: %d formatted, %d unchanged, %d skipped, %d failed',
+    [fiFormattedCount, fiUnchangedCount, fiSkippedCount, fiFailedCount]);
+  if fiDirectoryErrors > 0 then
+    lsMessage := lsMessage + Format(' (%d directory errors)', [fiDirectoryErrors]);
+  if fbAbort then
+    lsMessage := lsMessage + ' (cancelled)';
+  SendStatusMessage(Input, lsMessage, mtFinalSummary, -1, -1);
 end;
 
 procedure TFileConverter.Clear;
@@ -530,7 +528,7 @@ end;
 
 function TFileConverter.ConvertError: Boolean;
 begin
-  Result := fbFileError;
+  Result := (fiFailedCount > 0) or (fiDirectoryErrors > 0);
 end;
 
 

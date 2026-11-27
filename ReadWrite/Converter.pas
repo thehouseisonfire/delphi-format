@@ -152,6 +152,9 @@ var
   lcTokenList: TSourceTokenList;
 begin
   fbConvertError := False;
+  fsOutputCode := '';
+  fiTokenCount := 0;
+  lcTokenList := nil;
   {$IFNDEF COMMAND_LINE}
   leOldCursor := Screen.Cursor;
   try { finally normal cursor }
@@ -159,64 +162,46 @@ begin
     Screen.Cursor := crHourGlass;
   {$ENDIF}
 
-    // turn text into tokens
-    fcTokeniser.SourceCode := InputCode;
-    fcTokeniser.FileName   := FileName;
-    lcTokenList := fcTokeniser.BuildTokenList;
-    try   { finally free the list  }
-      try { show exceptions }
+    try
+      try
+        fcTokeniser.SourceCode := InputCode;
+        fcTokeniser.FileName := FileName;
+        lcTokenList := fcTokeniser.BuildTokenList;
         fiTokenCount := lcTokenList.Count;
         lcTokenList.SetXYPositions;
 
-        // remove conditional compilation stuph
         if FormatSettings.PreProcessor.Enabled then
           RemoveConditionalCompilation(lcTokenList);
 
-        // make a parse tree from it
         fcBuildParseTree.TokenList := lcTokenList;
         fcBuildParseTree.BuildParseTree;
+        Assert(lcTokenList.Count = 0, 'Surplus tokens');
 
         if GuiMessages then
           fcBuildParseTree.Root.Print('');
-      except
-        on E: Exception do
-        begin
-          fbConvertError := True;
-          SendExceptionMessage(E);
-          fcBuildParseTree.Root.Print(FileName);
-        end;
-      end;
 
-      if fbConvertError then
-        lcTokenList.Clear{ if there was a parse error, the rest of the unit was not parsed
-         there may still be tokens in the list
-         Free them or face a small but annoying memory leak. };
-
-      // should not be any tokens left
-      Assert(lcTokenList.Count = 0, 'Surplus tokens');
-    finally
-      lcTokenList.Free;
-    end;
-
-    try
-      if not fbConvertError then
-      begin
-        // do the processes
         if Assigned(fcSingleProcess) then
           ApplySingleProcess
         else
           ApplyProcesses;
 
-        // assemble the output string
-        fsOutputCode := '';
         CollectOutput(fcBuildParseTree.Root);
+      except
+        on E: Exception do
+        begin
+          fbConvertError := True;
+          SendExceptionMessage(E);
+        end;
       end;
+    finally
+      fcBuildParseTree.TokenList := nil;
       fcBuildParseTree.Clear;
-    except
-      on E: Exception do
+      if lcTokenList <> nil then
       begin
-        fbConvertError := True;
-        SendExceptionMessage(E);
+        // Extracted tokens belong to the tree. Free the ones still in the list.
+        while not lcTokenList.EOF do
+          lcTokenList.Extract.Free;
+        lcTokenList.Free;
       end;
     end;
 
@@ -320,7 +305,8 @@ begin
   if pe is TEParseError then
   begin
     leParseError := TEParseError(pe);
-    lsMessage := lsMessage + NativeLineBreak + 'Near ' + leParseError.TokenMessage;
+    if leParseError.TokenMessage <> '' then
+      lsMessage := lsMessage + NativeLineBreak + 'Near ' + leParseError.TokenMessage;
     liX := leParseError.XPosition;
     liY := leParseError.YPosition;
     leMessageType := mtParseError;

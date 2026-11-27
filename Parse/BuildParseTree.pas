@@ -394,6 +394,7 @@ begin
 
   { read tokens up to and including the specified one.
     Add them to the parse tree at the current growing point  }
+  lcCurrentToken := nil;
   while not fcTokenList.EOF do
   begin
     lcCurrentToken := fcTokenList.Extract;
@@ -409,6 +410,9 @@ begin
       raise TEParseError.Create('Unexpected token, expected ' +
         DescribeTarget, lcCurrentToken);
   end;
+
+  if (lcCurrentToken = nil) or not (lcCurrentToken.TokenType in peTokenTypes) then
+    raise TEParseError.Create('Unexpected end of file, expected ' + DescribeTarget, nil);
 
   Inc(fiTokenCount);
 
@@ -478,11 +482,9 @@ var
 begin
   // Goal -> (Program | Package  | Library  | Unit)
 
-  if fcTokenList.Count < 1 then
-    raise TEParseError.Create('No source to parse', nil);
-
   lc := fcTokenList.FirstSolidToken;
-  Assert(lc <> nil);
+  if lc = nil then
+    raise TEParseError.Create('No source to parse', nil);
 
   //WriteStr(s, lc.TokenType);
   case lc.TokenType of
@@ -630,15 +632,11 @@ begin
 end;
 
 procedure TBuildParseTree.RecogniseProgramBlock;
-var
-  lc: TSourceToken;
 begin
   // ProgramBlock -> [UsesClause] Block
   // also it seems that the block is optional, can just be the "end" for the file
 
-  lc := fcTokenList.FirstSolidToken;
-
-  if lc.TokenType = ttUses then
+  if fcTokenList.FirstSolidTokenType = ttUses then
     RecogniseUsesClause(True);
 
   if fcTokenList.FirstSolidTokenType = ttOpenSquareBracket then
@@ -860,13 +858,11 @@ end;
 
 procedure TBuildParseTree.RecogniseBlock(const CanBeJustEnd: boolean = false);
 var
-  lc: TSourceToken;
   lt: TTokenType;
 begin
   { Block -> [DeclSection] CompoundStmt }
 
-  lc := fcTokenList.FirstSolidToken;
-  lt := lc.TokenType;
+  lt := fcTokenList.FirstSolidTokenType;
 
   PushNode(nBlock);
 
@@ -874,8 +870,7 @@ begin
   if lt in (Declarations + ProcedureWords) then
     RecogniseDeclSections;
 
-  lc := fcTokenList.FirstSolidToken;
-  lt := lc.TokenType;
+  lt := fcTokenList.FirstSolidTokenType;
 
   if lt = ttAsm then
     RecogniseAsmBlock
@@ -2797,6 +2792,8 @@ var
   lct: TTokenType;
 begin
   RecogniseNotSolidTokens;
+  if fcTokenList.EOF then
+    raise TEParseError.Create('Unexpected end of file, expected a statement', nil);
 
   // Statement -> [LabelId ':'] [SimpleStatement | StructStmt]
 

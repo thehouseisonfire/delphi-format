@@ -203,6 +203,14 @@ The profile disables capitalization and conditional preprocessing. With capitali
 
 BOM-less input is handled as bytes without guessing a code page. Files with UTF-16 or UTF-32 BOMs, invalid BOM-marked UTF-8, NUL bytes, mixed line endings, or CR-only endings fail before output is written.
 
+### Format a directory tree
+
+```sh
+./pascal-format -config=pascal-format.conservative.cfg -r -backup path/to/sources
+```
+
+The formatter reports each failed file and continues through the tree. Failed files retain their original bytes, and any failure makes the command exit nonzero. The final summary counts files with formatting changes, unchanged files, skipped entries, and failed files. Batch traversal skips unsupported extensions, hidden or system entries, symbolic links, special files, and the formatter's `.bak` and `.fmt` output names.
+
 ### Build and run the regression tests on Linux
 
 ```sh

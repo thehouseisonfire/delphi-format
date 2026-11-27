@@ -391,8 +391,9 @@ var
   lcToken: TSourceToken;
 begin
   lcToken := CurrentToken;
-  Assert(lcToken <> nil, 'nil token, expected ' +
-    PreProcSymbolTypeSetToString(peSymbolTypes));
+  if lcToken = nil then
+    raise TEParseError.Create('Missing conditional compilation terminator at end of file. Expected ' +
+      PreProcSymbolTypeSetToString(peSymbolTypes), nil);
 
   if lcToken.CommentStyle <> eCompilerDirective then
     raise TEParseError.Create('Expected compiler directive', lcToken);

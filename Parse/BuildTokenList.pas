@@ -107,10 +107,6 @@ uses
   { local }
   JcfStringUtils, JcfSystemUtils;
 
-const
-  CurlyLeft = '{'; //widechar(123);
-  CurlyRight = '}'; //widechar(125);
-
 function CheckMultiByte(const pcChar: char): boolean;
 begin
   Result := False;
@@ -196,11 +192,16 @@ begin
   else
   begin
     lcNewToken := TSourceToken.Create;
-    lcNewToken.FileName := FileName;
-    DoAllTheTries;
+    try
+      lcNewToken.FileName := FileName;
+      DoAllTheTries;
 
-    lcNewToken.WordType := WordTypeOfToken(lcNewToken.TokenType);
-    Result := lcNewToken;
+      lcNewToken.WordType := WordTypeOfToken(lcNewToken.TokenType);
+      Result := lcNewToken;
+    except
+      lcNewToken.Free;
+      raise;
+    end;
   end;
 end;
 
@@ -232,8 +233,9 @@ var
     end;
 
     // include the comment end
-    if not EndOfFileAfter(liCommentLength) and (ForwardChars(liCommentLength, 2) = '*)') then
-      inc(liCommentLength, 2);
+    if EndOfFileAfter(liCommentLength) then
+      raise Exception.Create('Unterminated parenthesis-star comment');
+    Inc(liCommentLength, 2);
   end;
 
 
@@ -262,16 +264,15 @@ end;
 function TBuildTokenList.TryCurlyComment(const pcToken: TSourceToken): boolean;
 var
   liCommentLength: integer;
-  lNestedDepth: integer;
   procedure MoveToCommentEnd;
   var
     lForwardChar: char;
   begin
-    { comment is ended by (close-curly AND lNestedDepth=0) or by EOF (bad source) }
+    // In Delphi, an opening brace inside a brace comment is literal text.
     while True do
     begin
       if EndOfFileAfter(liCommentLength) then
-        break;
+        raise Exception.Create('Unterminated brace comment');
       lForwardChar:=ForwardChar(liCommentLength);
       if CheckMultiByte(lForwardChar) then
       begin
@@ -279,14 +280,8 @@ var
         continue;
       end;
       Inc(liCommentLength);
-      if lForwardChar = CurlyLeft then
-        Inc(lNestedDepth)
-      else if lForwardChar = CurlyRight then
-      begin
-        Dec(lNestedDepth);
-        if (lNestedDepth = 0) then
-          break;
-      end;
+      if lForwardChar = '}' then
+        break;
     end;
   end;
 
@@ -296,7 +291,6 @@ begin
     exit;
 
   pcToken.TokenType  := ttComment;
-  lNestedDepth := 1;
   liCommentLength := 1;
 
   { compiler directive are the comments with a $ just after the open-curly
@@ -401,9 +395,7 @@ begin
 
     { read until the close ' }
     repeat
-      if Current = #0 then
-        break;
-      if CharIsReturn(Current) then
+      if (Current = #0) or CharIsReturn(Current) then
         raise Exception.Create('Unterminated string: ' + pcToken.SourceCode);
 
       { two quotes in a row are still part of the string }
@@ -799,13 +791,19 @@ begin
   {$ENDIF}
   lcList    := TSourceTokenList.Create;
 
-  while not EndOfFile do
-  begin
-    lcNew := GetNextToken;
-    lcList.Add(lcNew);
+  try
+    while not EndOfFile do
+    begin
+      lcNew := GetNextToken;
+      lcList.Add(lcNew);
+    end;
+    Result := lcList;
+  except
+    while not lcList.EOF do
+      lcList.Extract.Free;
+    lcList.Free;
+    raise;
   end;
-
-  Result := lcList;
 end;
 
 function TBuildTokenList.Current: Char;

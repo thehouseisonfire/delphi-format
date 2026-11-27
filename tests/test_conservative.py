@@ -26,12 +26,13 @@ class ConservativeFormattingTests(unittest.TestCase):
         self.output = self.work / "output.pas"
         self.backup = self.work / "source.bak.pas"
 
-    def run_formatter(self, *options, config=CONFIG, success=True):
+    def run_formatter(self, *options, config=CONFIG, success=True, source=None):
         result = subprocess.run(
-            [str(EXECUTABLE), f"-config={config}", *map(str, options), str(self.source)],
+            [str(EXECUTABLE), f"-config={config}", *map(str, options), str(self.source if source is None else source)],
             cwd=self.work,
             capture_output=True,
             check=False,
+            timeout=20,
         )
         if success:
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -174,6 +175,24 @@ class ConservativeFormattingTests(unittest.TestCase):
         self.run_formatter("-inplace")
         self.assertEqual(self.source.read_bytes(), b"program Endings;\r\nbegin\r\n  A := 1;\r\nend.")
 
+    def test_opening_brace_inside_delphi_comment(self):
+        for encoding, newline, bom in (
+            ("cp1252", "\r\n", b""),
+            ("utf-8", "\n", b""),
+            ("utf-8", "\r\n", codecs.BOM_UTF8),
+        ):
+            with self.subTest(encoding=encoding, newline=newline, bom=bom):
+                self.check_fixture("delphi_brace_comment", encoding, newline, bom)
+
+    def test_no_code_reports_parse_error_without_dumping_a_missing_tree(self):
+        source = b"{ Only a comment }\r\n"
+        self.source.write_bytes(source)
+        result = self.run_formatter("-inplace", success=False)
+        self.assertIn(b"TEParseError  No source to parse", result.stdout + result.stderr)
+        self.assertNotIn(b"Access violation", result.stdout + result.stderr)
+        self.assertEqual(self.source.read_bytes(), source)
+        self.assertEqual(list(self.work.iterdir()), [self.source])
+
     def test_backup_contains_original_bytes(self):
         source, expected = (
             fixture("encoding", kind).replace("\n", "\r\n").encode("cp1252")
@@ -195,6 +214,8 @@ class ConservativeFormattingTests(unittest.TestCase):
             "lone CR": b"program Demo;\rbegin\rend.\r",
             "parse error": b"program Demo;\nbegin\nX := ;\nend.\n",
             "lexer error": b"program Demo;\nbegin\nX := 'missing quote\nend.\n",
+            "unterminated brace comment": b"program Demo;\nbegin\nend.\n{unfinished",
+            "unterminated parenthesis-star comment": b"program Demo;\nbegin\nend.\n(*unfinished",
         }
         for reason, source in invalid.items():
             with self.subTest(reason=reason):
@@ -219,6 +240,92 @@ class ConservativeFormattingTests(unittest.TestCase):
         self.run_formatter("-backup", success=False)
         self.assertEqual(self.source.read_bytes(), source)
         self.assertEqual(sorted(self.work.iterdir()), [self.backup, self.source])
+
+    def test_recursive_batch_continues_after_each_kind_of_file_failure(self):
+        nested = self.work / "nested"
+        nested.mkdir()
+        valid = b"program Batch;\r\nbegin\r\nValue:=10;\r\nend.\r\n"
+        expected = b"program Batch;\r\nbegin\r\n  Value := 10;\r\nend.\r\n"
+        (nested / "valid.pas").write_bytes(valid)
+        (nested / "unchanged.pas").write_bytes(expected)
+        unchanged_time = (nested / "unchanged.pas").stat().st_mtime_ns
+        (self.work / "write_failure.bak.pas").mkdir()
+        skipped = {"notes.txt": b"Notes", "existing.bak.pas": valid, "existing.fmt.pas": valid}
+        failures = {
+            "lex.pas": (b"program Bad;\nbegin\nX:='unterminated", "Unterminated string"),
+            "parse.pas": (b"program Bad;\nbegin\nX := ;\nend.\n", "unexpected token in factor"),
+            "truncated.pas": (b"program Bad;\nbegin\nX:=1;\nend\n", "Unexpected end of file"),
+            "format.pas": (
+                b"program Batch;\nbegin\n//jcf:format=bogus\nX:=1;\nend.\n",
+                "cannot be parsed to either on or off",
+            ),
+            "encoding.pas": (codecs.BOM_UTF8 + b"\xff", "Invalid UTF-8"),
+            "empty.pas": (b"", "is empty"),
+            "write_failure.pas": (valid, "Output is not a regular file" if os.name != "nt" else ""),
+        }
+        for name, data in skipped.items():
+            (self.work / name).write_bytes(data)
+        for name, (data, _) in failures.items():
+            (self.work / name).write_bytes(data)
+
+        result = self.run_formatter("-r", "-backup", source=self.work, success=False)
+        log = (result.stdout + result.stderr).decode("utf-8", errors="replace")
+        summary = "Files: 1 formatted, 1 unchanged, 3 skipped, 7 failed"
+        self.assertIn(summary, log)
+        for name, (data, reason) in failures.items():
+            path = self.work / name
+            self.assertEqual(path.read_bytes(), data)
+            diagnostic = next(line for line in log.splitlines()
+                              if line.startswith(f"[Error] {path}:"))
+            self.assertIn(reason, diagnostic)
+            self.assertLess(log.index(diagnostic), log.index(f"Formatting file {nested / 'valid.pas'}"))
+        self.assertNotIn("Access violation", log)
+        for name, data in skipped.items():
+            self.assertEqual((self.work / name).read_bytes(), data)
+        self.assertEqual((nested / "valid.pas").read_bytes(), expected)
+        self.assertEqual((nested / "valid.bak.pas").read_bytes(), valid)
+        self.assertEqual((nested / "unchanged.pas").stat().st_mtime_ns, unchanged_time)
+        self.assertFalse(list(self.work.rglob("*.fmt.txt")))
+
+    def test_missing_conditional_terminator_is_a_controlled_batch_failure(self):
+        config = ElementTree.parse(CONFIG)
+        config.getroot().find("PreProcessor/Enabled").text = "True"
+        config_path = self.work / "preprocessing.cfg"
+        config.write(config_path)
+
+        nested = self.work / "nested"
+        nested.mkdir()
+        original = b"program Malformed;\n{$IFDEF NEVER}\n{$IFDEF ALSO}\n{$ENDIF}\nbegin\nend.\n"
+        self.source.write_bytes(original)
+        next_file = nested / "valid.pas"
+        next_file.write_bytes(b"program Valid;\nbegin\nX:=1;\nend.\n")
+
+        result = self.run_formatter("-r", "-inplace", config=config_path, source=self.work, success=False)
+        log = result.stdout + result.stderr
+        self.assertIn(f"[Error] {self.source}:".encode(), log)
+        self.assertIn(b"Missing conditional compilation terminator at end of file", log)
+        self.assertIn(b"$ENDIF", log)
+        self.assertNotIn(b"Access violation", log)
+        self.assertIn(b"Files: 1 formatted, 0 unchanged, 1 skipped, 1 failed", log)
+        self.assertEqual(self.source.read_bytes(), original)
+        self.assertEqual(next_file.read_bytes(), b"program Valid;\nbegin\n  X := 1;\nend.\n")
+
+    @unittest.skipIf(os.name == "nt", "The Windows test runner may lack symlink privileges")
+    def test_recursive_batch_skips_symlinks_and_hidden_entries(self):
+        valid = b"program Batch;\nbegin\n  Value := 10;\nend.\n"
+        self.source.write_bytes(valid)
+        (self.work / "alias.pas").symlink_to(self.source)
+        (self.work / "cycle").symlink_to(self.work, target_is_directory=True)
+        metadata = self.work / ".git"
+        metadata.mkdir()
+        original = b"program Metadata;\nbegin\nValue:=10;\nend.\n"
+        (metadata / "data.pas").write_bytes(original)
+
+        result = self.run_formatter("-r", "-inplace", source=self.work)
+        self.assertIn(b"Files: 0 formatted, 1 unchanged, 3 skipped, 0 failed", result.stdout + result.stderr)
+        self.assertTrue((self.work / "alias.pas").is_symlink())
+        self.assertTrue((self.work / "cycle").is_symlink())
+        self.assertEqual((metadata / "data.pas").read_bytes(), original)
 
     def test_legacy_config_keeps_legacy_output(self):
         self.source.write_bytes(b"program Demo;\r\nbegin\r\nFoo(1,\r\n    2);\r\nend.\r\n")
