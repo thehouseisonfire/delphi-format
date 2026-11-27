@@ -263,6 +263,7 @@ type
     function IdentifierNext(const peStrictness: TIdentifierStrictness): boolean;
     function ArrayConstantNext: boolean;
     function SubrangeTypeNext: boolean;
+    function AttributeGroupEnd(const piOpeningIndex: Integer): Integer;
     function TypePastAttribute: boolean;
     procedure RecogniseGenericConstraints;
     procedure RecogniseGenericConstraint;
@@ -1086,52 +1087,61 @@ begin
   PopNode;
 end;
 
-// is there an attribute followed by a type name?
-function TBuildParseTree.TypePastAttribute: boolean;
+function TBuildParseTree.AttributeGroupEnd(const piOpeningIndex: Integer): Integer;
 var
-  lc: TSourceToken;
-  i: integer;
-
-  procedure AdvanceToSolid;
+  I, BracketDepth, ParenDepth: Integer;
+begin
+  BracketDepth := 1;
+  ParenDepth := 0;
+  for I := piOpeningIndex + 1 to fcTokenList.Count - 1 do
   begin
-    while (lc <> nil) and (not lc.IsSolid) do
-    begin
-      inc(i);
-      lc := fcTokenList.SourceTokens[i];
+    case fcTokenList.SourceTokens[I].TokenType of
+      ttOpenSquareBracket: Inc(BracketDepth);
+      ttCloseSquareBracket:
+        begin
+          Dec(BracketDepth);
+          if BracketDepth = 0 then
+          begin
+            if ParenDepth = 0 then
+              Exit(I);
+            Break;
+          end;
+        end;
+      ttOpenBracket: Inc(ParenDepth);
+      ttCloseBracket:
+        begin
+          if ParenDepth = 0 then
+            Break;
+          Dec(ParenDepth);
+        end;
+      ttSemicolon: Break;
     end;
   end;
+  raise TEParseError.Create('Unterminated attribute group', fcTokenList.SourceTokens[piOpeningIndex]);
+end;
 
+// Are one or more attribute groups followed by a type name?
+function TBuildParseTree.TypePastAttribute: boolean;
+var
+  I: Integer;
+  Token: TSourceToken;
+  SeenAttribute: Boolean;
 begin
-  i := fcTokenList.CurrentTokenIndex;
-
-  lc := fcTokenList.SourceTokens[i];
-  AdvanceToSolid;
-
-  if (lc = nil) or (lc.TokenType <> ttOpenSquareBracket) then
+  Result := False;
+  SeenAttribute := False;
+  I := fcTokenList.CurrentTokenIndex;
+  while I < fcTokenList.Count do
   begin
-    Result := False;
-    exit;
+    Token := fcTokenList.SourceTokens[I];
+    if Token.TokenType = ttOpenSquareBracket then
+    begin
+      I := AttributeGroupEnd(I);
+      SeenAttribute := True;
+    end
+    else if Token.IsSolid then
+      Exit(SeenAttribute and (Token.WordType in IdentifierTypes));
+    Inc(I);
   end;
-
-  while (lc <> nil) and (lc.TokenType <> ttCloseSquareBracket) do
-  begin
-    inc(i);
-    lc := fcTokenList.SourceTokens[i];
-  end;
-
-  inc(i);
-  lc := fcTokenList.SourceTokens[i];
-
-  if lc = nil then
-  begin
-    Result := False;
-    exit;
-  end;
-
-  AdvanceToSolid;
-
-  Result := (lc <> nil) and (lc.WordType in IdentifierTypes);
-
 end;
 
 procedure TBuildParseTree.RecogniseTypeDecl;
@@ -5486,13 +5496,16 @@ begin
 end;
 
 procedure TBuildParseTree.RecogniseAttributes;
+var
+  ClosingIndex: Integer;
 begin
   repeat
     PushNode(nAttribute);
 
-    { Delphi.Net syntax for metadata in square brackets }
+    RecogniseNotSolidTokens;
+    ClosingIndex := AttributeGroupEnd(fcTokenList.CurrentTokenIndex);
     Recognise(ttOpenSquareBracket);
-    while fcTokenList.FirstTokenType <> ttCloseSquareBracket do
+    while fcTokenList.CurrentTokenIndex < ClosingIndex do
       Recognise(fcTokenList.FirstTokenType);
 
     Recognise(ttCloseSquareBracket);
@@ -5500,7 +5513,7 @@ begin
     PopNode;
 
     RecogniseNotSolidTokens;
-  until fcTokenList.FirstTokenType <> ttOpenSquareBracket;
+  until fcTokenList.FirstSolidTokenType <> ttOpenSquareBracket;
 end;
 
 end.

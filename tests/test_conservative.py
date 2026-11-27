@@ -60,6 +60,19 @@ class ConservativeFormattingTests(unittest.TestCase):
     def test_continuations(self):
         self.check_fixture("continuations")
 
+    def test_consecutive_attribute_groups(self):
+        self.check_fixture("attribute_groups", newline="\r\n", bom=codecs.BOM_UTF8)
+
+    def test_incomplete_attribute_groups_preserve_source(self):
+        for text in (b"[Tag(1)", b"[Tag(1)] [Tag(2)", b"[Tag((1)] TBad = Integer; begin end.",
+                     b"[Tag([1, 2)] TBad = Integer; begin end."):
+            with self.subTest(text=text):
+                source = b"program Demo;\ntype\n  TGood = Integer;\n  " + text + b"\n"
+                self.source.write_bytes(source)
+                result = self.run_formatter("-inplace", success=False)
+                self.assertIn(b"Unterminated attribute group", result.stdout + result.stderr)
+                self.assertEqual(self.source.read_bytes(), source)
+
     def test_escaped_identifiers_preserve_source_bytes(self):
         for encoding, bom in (("cp1252", b""), ("utf-8", codecs.BOM_UTF8)):
             with self.subTest(encoding=encoding):
