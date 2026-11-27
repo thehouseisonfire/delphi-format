@@ -32,8 +32,8 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -88,12 +88,12 @@ jobs:
         run: |
           & .\distribution\check-install.ps1 "artifacts\jcf-$env:VERSION-windows-x64.zip"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: jcf-${{ matrix.platform }}-x64
           path: artifacts/*
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: formatted-${{ matrix.platform }}
           path: formatted/*
@@ -103,12 +103,12 @@ jobs:
     needs: build
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           pattern: formatted-*
           path: formatted
       - run: diff --recursive --brief formatted/formatted-linux formatted/formatted-windows
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           pattern: jcf-*-x64
           path: artifacts
@@ -116,7 +116,7 @@ jobs:
       - name: Hash both verified packages
         working-directory: artifacts
         run: sha256sum jcf-*-x64.* > SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: verified-release-packages
           path: artifacts/*
@@ -129,7 +129,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: verified-release-packages
           path: artifacts
