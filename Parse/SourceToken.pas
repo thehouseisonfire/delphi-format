@@ -64,6 +64,7 @@ type
 
     function IsSolid: boolean;
     function IsSolidOrComment: boolean;
+    function IsEscapedIdentifier: Boolean;
     function SourceLine: string;
 
     function HasChildNode(const peTokens: TTokenTypeSet): boolean; override;
@@ -184,6 +185,11 @@ end;
 function TSourceToken.IsSolidOrComment: boolean;
 begin
   Result := not (TokenType in NotSolidTokensButComment);
+end;
+
+function TSourceToken.IsEscapedIdentifier: Boolean;
+begin
+  Result := (TokenType = ttIdentifier) and (SourceCode <> '') and (SourceCode[1] = '&');
 end;
 
 function TSourceToken.NextToken: TSourceToken;

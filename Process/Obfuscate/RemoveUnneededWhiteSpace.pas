@@ -52,13 +52,17 @@ uses
   SourceToken, Tokens, ParseTreeNodeType,
   JcfStringUtils, FormatFlags, TokenUtils;
 
-function TextOrNumberString(const str: String): boolean;
+function TextOrNumberToken(const Token: TSourceToken): boolean;
 var
   liLoop: integer;
   ch:     Char;
+  str:    String;
 begin
   Result := True;
+  if Token.IsEscapedIdentifier then
+    Exit;
 
+  str := Token.SourceCode;
   for liLoop := 1 to Length(str) do
   begin
     ch := str[liLoop];
@@ -109,7 +113,8 @@ begin
   end;
 
   { need to keep space before Asm @@ and '&' thingy}
-  if (pt2.TokenType in SPACED_ASM_TOKENS) and pt2.HasParentNode(nAsmStatement) then
+  if ((pt2.TokenType in SPACED_ASM_TOKENS) or pt2.IsEscapedIdentifier) and
+    pt2.HasParentNode(nAsmStatement) then
     exit;
 
   { never need a space next to a bracket }
@@ -160,7 +165,7 @@ begin
    must be for liLoop := 0 to 3 do
    }
 
-  if TextOrNumberString(pt1.SourceCode) and TextOrNumberString(pt2.SourceCode) then
+  if TextOrNumberToken(pt1) and TextOrNumberToken(pt2) then
   begin
     { always space between two text/number tokens }
     Result := True;
@@ -169,13 +174,13 @@ begin
 
   { if one token is a number, even a number like "$000080FF",
    must space them }
-  if TextOrNumberString(pt1.SourceCode) and (pt2.TokenType = ttNumber) then
+  if TextOrNumberToken(pt1) and (pt2.TokenType = ttNumber) then
   begin
     Result := True;
     exit;
   end;
 
-  if (pt1.TokenType = ttNumber) and TextOrNumberString(pt2.SourceCode) then
+  if (pt1.TokenType = ttNumber) and TextOrNumberToken(pt2) then
   begin
     Result := True;
     exit;

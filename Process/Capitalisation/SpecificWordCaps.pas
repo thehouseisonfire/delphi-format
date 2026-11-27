@@ -134,7 +134,7 @@ begin
   Result := False;
   lcSourceToken := TSourceToken(pcNode);
 
-  if Excluded(lcSourceToken) then
+  if lcSourceToken.IsEscapedIdentifier or Excluded(lcSourceToken) then
     exit;
 
   { not in Asm statements}

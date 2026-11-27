@@ -88,7 +88,7 @@ type
 
     function TryPunctuation(const pcToken: TSourceToken): boolean;
     function TryWord(const pcToken: TSourceToken): boolean;
-    function IdentifierCharWidth(const pbAllowDigit: Boolean): Integer;
+    function IdentifierCharWidth(const piOffset: Integer; const pbAllowDigit: Boolean): Integer;
     procedure ReadEncodingDirective(const pcToken: TSourceToken);
 
     function GetNextToken: TSourceToken;
@@ -464,18 +464,23 @@ begin
 end;
 
 
-function TBuildTokenList.IdentifierCharWidth(const pbAllowDigit: Boolean): Integer;
+function TBuildTokenList.IdentifierCharWidth(const piOffset: Integer; const pbAllowDigit: Boolean): Integer;
 var
   CodePoint, Supplementary: Cardinal;
-  Width: Integer;
+  Index, Width: Integer;
+  Ch: Char;
   Encoding: UnicodeString;
   Category: TUnicodeCategory;
 begin
   Result := 0;
-  CodePoint := Ord(Current);
+  Index := fiCurrentIndex + piOffset;
+  if Index > Length(fsSourceCode) then
+    Exit;
+  Ch := fsSourceCode[Index];
+  CodePoint := Ord(Ch);
   if CodePoint < $80 then
   begin
-    if CharIsWordChar(Current) or (pbAllowDigit and CharIsDigit(Current)) then
+    if CharIsWordChar(Ch) or (pbAllowDigit and CharIsDigit(Ch)) then
       Result := 1;
     Exit;
   end;
@@ -500,7 +505,7 @@ begin
       end;
     Utf8CodePage:
       begin
-        Width := Utf8CodePoint(fsSourceCode, fiCurrentIndex, CodePoint);
+        Width := Utf8CodePoint(fsSourceCode, Index, CodePoint);
         if Width = 0 then
           Exit;
       end;
@@ -530,22 +535,30 @@ end;
 function TBuildTokenList.TryWord(const pcToken: TSourceToken): boolean;
 var
   Start, Width: Integer;
+  Escaped: Boolean;
 begin
-  Width := IdentifierCharWidth(False);
+  Escaped := Current = '&';
+  Width := IdentifierCharWidth(Ord(Escaped), False);
   Result := Width > 0;
   if not Result then
     Exit;
 
   Start := fiCurrentIndex;
+  if Escaped then
+    Consume;
   repeat
     Consume(Width);
-    Width := IdentifierCharWidth(True);
+    Width := IdentifierCharWidth(0, True);
   until Width = 0;
   pcToken.SourceCode := Copy(fsSourceCode, Start, fiCurrentIndex - Start);
 
-  pcToken.TokenType := TypeOfToken(pcToken.SourceCode);
-  if pcToken.TokenType = ttUnknown then
-    pcToken.TokenType := ttIdentifier;
+  pcToken.TokenType := ttIdentifier;
+  if not Escaped then
+  begin
+    pcToken.TokenType := TypeOfToken(pcToken.SourceCode);
+    if pcToken.TokenType = ttUnknown then
+      pcToken.TokenType := ttIdentifier;
+  end;
 end;
 
 procedure TBuildTokenList.ReadEncodingDirective(const pcToken: TSourceToken);

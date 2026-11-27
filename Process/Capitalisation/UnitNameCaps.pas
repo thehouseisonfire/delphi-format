@@ -126,7 +126,7 @@ begin
   Result := False;
   lcSourceToken := TSourceToken(pcNode);
 
-  if not IsUnitName(lcSourceToken) then
+  if lcSourceToken.IsEscapedIdentifier or not IsUnitName(lcSourceToken) then
     exit;
 
   if FormatSettings.UnitNameCaps.HasWord(lcSourceToken.SourceCode) then

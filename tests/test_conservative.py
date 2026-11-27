@@ -60,6 +60,56 @@ class ConservativeFormattingTests(unittest.TestCase):
     def test_continuations(self):
         self.check_fixture("continuations")
 
+    def test_escaped_identifiers_preserve_source_bytes(self):
+        for encoding, bom in (("cp1252", b""), ("utf-8", codecs.BOM_UTF8)):
+            with self.subTest(encoding=encoding):
+                self.check_fixture("escaped_identifiers", encoding, "\r\n", bom)
+
+    def test_escaped_identifiers_keep_case_with_keyword_casing_enabled(self):
+        config = ElementTree.parse(CONFIG)
+        caps = config.getroot().find("Capitalisation")
+        caps.find("Enabled").text = "True"
+        for option in ("ReservedWords", "Types", "Operators"):
+            ElementTree.SubElement(caps, option).text = "1"
+        config_path = self.work / "caps.cfg"
+        config.write(config_path)
+        self.source.write_bytes(b"PROGRAM Caps; VAR &BeGiN: INTEGER; BEGIN &BeGiN:=1; END.\n")
+        self.run_formatter("-inplace", config=config_path)
+        self.assertEqual(self.source.read_bytes(), b"program Caps; var &BeGiN: integer; begin &BeGiN := 1; end.\n")
+
+    def test_escape_requires_an_adjacent_identifier(self):
+        for expression in (b"& Plain", b"&{gap}Plain", b"&\nPlain", b"&"):
+            with self.subTest(expression=expression):
+                source = b"program Demo; var Plain: Integer; begin Plain := " + expression + b"; end.\n"
+                self.source.write_bytes(source)
+                result = self.run_formatter("-inplace", success=False)
+                self.assertNotIn(b"AccessViolation", result.stdout + result.stderr)
+                self.assertEqual(self.source.read_bytes(), source)
+
+    def test_numeric_ampersand_keeps_the_existing_parser_behavior(self):
+        source = b"program Demo; const Value = &17; begin end.\n"
+        self.source.write_bytes(source)
+        self.run_formatter("-inplace", success=False)
+        self.assertEqual(self.source.read_bytes(), source)
+
+    def test_ampersand_in_assembler_operands(self):
+        for operand in (b"&Plain", b"& Plain"):
+            with self.subTest(operand=operand):
+                source = b"program Demo;\nvar Plain: Integer;\nbegin\n  asm\n    mov eax, " + operand + b"\n  end;\nend.\n"
+                self.source.write_bytes(source)
+                self.run_formatter("-inplace")
+                self.assertIn(b"eax, " + operand + b"\n", self.source.read_bytes())
+                formatted = self.source.read_bytes()
+                self.run_formatter("-inplace")
+                self.assertEqual(self.source.read_bytes(), formatted)
+
+    def test_obfuscation_preserves_escaped_identifier_case_and_word_boundaries(self):
+        self.source.write_bytes(
+            b"program Demo; var Plain: Integer; begin asm mov eax, &Plain end; end.\n"
+        )
+        self.run_formatter("-obfuscate", "-inplace", config=HERE.parent / "pascal-format.cfg")
+        self.assertIn(b"eax, &Plain end", self.source.read_bytes())
+
     def test_parameterless_anonymous_procedures(self):
         self.check_fixture("anonymous_procedures")
 

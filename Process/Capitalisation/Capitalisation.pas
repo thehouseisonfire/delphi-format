@@ -60,7 +60,7 @@ procedure FixCaps(const pct: TSourceToken; const caps: TCapitalisationType);
 begin
   if pct = nil then
     exit;
-  if pct.SourceCode = '' then
+  if (pct.SourceCode = '') or pct.IsEscapedIdentifier then
     exit;
 
   { if it's covered by specific word caps, then don't touch it

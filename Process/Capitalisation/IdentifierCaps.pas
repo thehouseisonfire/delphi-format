@@ -161,7 +161,7 @@ begin
 
   { these tokens are common and/or long,
    but are not capitalisable text at all, don't waste time on them }
-  if lcSourceToken.TokenType in NEITHER_NOR then
+  if (lcSourceToken.TokenType in NEITHER_NOR) or lcSourceToken.IsEscapedIdentifier then
     exit;
 
   { not in Asm statements}

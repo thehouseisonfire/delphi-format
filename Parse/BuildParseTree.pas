@@ -85,7 +85,6 @@ type
     procedure RecogniseExportedHeading;
 
     procedure RecogniseIdentifier(const pbCanHaveUnitQualifier: boolean; const peStrictness: TIdentifierStrictness);
-    procedure RecognisePossiblyAmpdIdentifier;
 
     procedure RecogniseImplementationSection;
     procedure RecogniseDeclSections;
@@ -722,8 +721,6 @@ begin
     Recognise(ttObject);
   ttType:
     Recognise(ttType);
-  ttAmpersand:
-    RecognisePossiblyAmpdIdentifier;
   else
     // "Label" is valid here as an identifier even though it is a reserved word
     RecogniseIdentifier(False, idAny);
@@ -1555,7 +1552,7 @@ begin
       RecogniseClassRefType else
     if (lc.TokenType = ttReference) and (lc2.TokenType = ttTo) then
       RecogniseMethodReferenceType
-    else if (lc.WordType in IdentifierTypes) or (lc.TokenType = ttAmpersand) then
+    else if lc.WordType in IdentifierTypes then
     begin
       { could be a subrange on an enum,
           e.g. "clBlue .. clBlack".
@@ -2531,12 +2528,8 @@ begin
   else if (lc.TokenType = ttOpenSquareBracket) then
     RecogniseSetConstructor
   // try identifiers last, since liberal identifiers may match text tokens above
-  // can prefix with an '&' to force it to be an identifier not a keyword
-  else if (lc.TokenType = ttAmpersand) or IsIdentifierToken(lc, idAny) then
+  else if IsIdentifierToken(lc, idAny) then
   begin
-    if lc.TokenType = ttAmpersand then
-      Recognise(ttAmpersand);
-
     RecogniseDesignator;
     if fcTokenList.FirstSolidTokenType = ttOpenBracket then
       RecogniseActualParams
@@ -2707,22 +2700,6 @@ begin
   PopNode;
 end;
 
-{ Delphi.Net uses '&' to signal that the next token
-  is not a reserved word,
-  but is a CLR method of the same name
-}
-procedure TBuildParseTree.RecognisePossiblyAmpdIdentifier;
-begin
-  if fcTokenList.FirstSolidTokenType = ttAmpersand then
-  begin
-    Recognise(ttAmpersand);
-    RecogniseIdentifier(False, idAny);
-  end
-  else
-    RecogniseIdentifier(False, idAny);
-
-end;
-
 procedure TBuildParseTree.RecogniseDesignatorTail;
 const
   DESIGNATOR_TAIL_TOKENS = [ttDot, ttOpenBracket, ttOpenSquareBracket, ttHat,
@@ -2735,7 +2712,7 @@ begin
     begin
       Recognise(ttDot);
 
-      RecognisePossiblyAmpdIdentifier;
+      RecogniseIdentifier(False, idAny);
 
       if GenericAhead then
         RecogniseGenericType;
@@ -4792,14 +4769,7 @@ begin
   begin
     Recognise(ttDot);
 
-    { delphi.net can preface the identifier with an '&'
-      in order to do something obscure with it - make it a literal or something
-
-      e.g. "WebRequest.&Create" is not a constructor,
-      but a C# method called "Create", which is not a reserved word in C#
-    }
-
-    RecognisePossiblyAmpdIdentifier;
+    RecogniseIdentifier(False, idAny);
   end;
 
   PopNode;
@@ -4877,8 +4847,6 @@ begin
     Recognise(BuiltInTypes)
   else if lc.TokenType = ttFile then
     Recognise(ttFile)
-  else if lc.TokenType = ttAmpersand then
-    RecognisePossiblyAmpdIdentifier
   else
     RecogniseDottedName{ type can be prefixed with a unit name, e.g. Classes.TList;
       or it could be .NET style, e.g. System.Windows.Forms.TextBox };

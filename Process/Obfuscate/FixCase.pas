@@ -113,7 +113,8 @@ begin
   Result := False;
   lcSourceToken := TSourceToken(pcNode);
 
-  if (lcSourceToken.TokenType in TextualTokens) and (lcSourceToken.SourceCode <> '') then
+  if (lcSourceToken.TokenType in TextualTokens) and (lcSourceToken.SourceCode <> '') and
+    not lcSourceToken.IsEscapedIdentifier then
     FixCaps(lcSourceToken);
 end;
 
