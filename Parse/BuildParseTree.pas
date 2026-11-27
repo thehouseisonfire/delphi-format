@@ -1889,11 +1889,17 @@ begin
   Recognise(ttRecord);
 
   lcType := fcTokenList.FirstSolidTokenType;
-
-  if lcType = ttSemiColon then
-
-  else
+  if lcType <> ttSemiColon then
   begin
+    if (lcType = ttHelper) and
+      (fcTokenList.SolidTokenType(2) in [ttFor, ttOpenBracket]) then
+    begin
+      Recognise(ttHelper);
+      if fcTokenList.FirstSolidTokenType = ttOpenBracket then
+        RecogniseClassHeritage;
+      Recognise(ttFor);
+      RecogniseTypeId;
+    end;
     RecogniseRecordBody;
     Recognise(ttEnd);
   end;

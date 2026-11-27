@@ -83,6 +83,17 @@ class ConservativeFormattingTests(unittest.TestCase):
                 self.run_formatter("-inplace", success=False)
                 self.assertEqual(self.source.read_bytes(), source)
 
+    def test_record_helpers_and_contextual_helper_identifiers(self):
+        self.check_fixture("record_helpers")
+
+    def test_malformed_record_helpers(self):
+        for text in ("record helper for end", "record helper(TBase) TRec end", "record Helper Integer end"):
+            with self.subTest(text=text):
+                source = f"program Demo; type TDemo = {text}; begin end.\n".encode()
+                self.source.write_bytes(source)
+                self.run_formatter("-inplace", success=False)
+                self.assertEqual(self.source.read_bytes(), source)
+
     def test_assignment_alignment_and_if_else_chain(self):
         self.check_fixture("layout")
 

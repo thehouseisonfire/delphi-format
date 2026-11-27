@@ -103,7 +103,7 @@ begin
     end;
 
     { class helper declaration }
-    if IsCLassHelperWords(pt) then
+  if IsTypeHelperWords(pt) then
     begin
       Result := True;
       exit;

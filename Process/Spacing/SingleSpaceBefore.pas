@@ -120,7 +120,7 @@ begin
     exit;
   end;
 
-  if IsClassHelperWords(pt) then
+  if IsTypeHelperWords(pt) then
   begin
     Result := True;
     exit;
