@@ -45,9 +45,11 @@ The summary reports formatted, unchanged, skipped, and failed entries. Detected 
 
 JCF parses complete Pascal source files before it formats them. It can reject valid compiler or dialect syntax. Formatting controls such as `//jcf:format=off` and `//jcf:format=on` govern formatting passes and still require the input to parse.
 
+The Delphi grammar handles stacked attribute groups, including compiler directives between groups, and qualified class destructor implementations. The Win32 inline assembler parser accepts both unary signs in operands, including offsets such as `Values[+4]`.
+
 Conditional preprocessing is off in the conservative profile. The parser sees both sides of a conditional and may fail when alternatives cannot be parsed together, such as mutually exclusive method bodies. The inherited optional preprocessor evaluates a subset of directives using its own symbols and options. It does not reproduce the compiler’s build environment. Keep it off for general batch use and use an explicit profile for a known target when preprocessing is necessary.
 
-The [validation report](docs/validation.md) records the final 2,210-entry corpus run and classifies the 50 remaining failures.
+The [validation report](docs/validation.md) records the final 2,210-entry corpus run, classifies the remaining failures, and describes a separate test of the eight `uInfo32.pas` copies with Tokyo-target preprocessing.
 
 ## Build, install, and test
 
