@@ -2481,12 +2481,15 @@ begin
   begin
     Recognise(ttInherited);
 
-    if not (fcTokenList.FirstSolidTokenType in Operators + [ttSemicolon]) then
+    if IdentifierNext(idAllowDirectives) then
     begin
       RecogniseDesignator;
       if fcTokenList.FirstSolidTokenType = ttOpenBracket then
         RecogniseActualParams;
-    end;
+    end
+    else if fcTokenList.FirstSolidTokenType = ttOpenBracket then
+      raise TEParseError.Create('Expected method name before inherited arguments',
+        fcTokenList.FirstSolidToken);
   end
   else if (lc.TokenType = ttNumber) then
     Recognise(ttNumber)

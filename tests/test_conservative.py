@@ -252,6 +252,18 @@ class ConservativeFormattingTests(unittest.TestCase):
     def test_inline_chained_conditionals_keep_their_lines_and_case(self):
         self.check_fixture("chained_conditionals")
 
+    def test_bare_inherited_expression_boundaries(self):
+        self.check_fixture("bare_inherited")
+
+    def test_invalid_inherited_expressions_preserve_source(self):
+        for expression in (b"inherited()", b"inherited(False)", b"inherited & End", b"inherited Other(]", b"inherited +"):
+            with self.subTest(expression=expression):
+                source = b"program Demo; begin Value := " + expression + b"; end.\r\n"
+                self.source.write_bytes(source)
+                result = self.run_formatter("-inplace", success=False)
+                self.assertNotIn(b"AccessViolation", result.stdout + result.stderr)
+                self.assertEqual(self.source.read_bytes(), source)
+
     def test_line_layout_of_conditionals_loops_and_handlers(self):
         self.check_fixture("control_flow")
 
