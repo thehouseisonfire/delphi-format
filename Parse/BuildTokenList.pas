@@ -50,6 +50,7 @@ type
     fiSourceCodePage, fiEffectiveCodePage, fiDeclaredCodePage: Integer;
     fiConditionalDepth: Integer;
     fbReadCodePageDirective, fbConditionalCodePage, fbNonAsciiCode: Boolean;
+    fbPreserveLineBreaks: Boolean;
 
     { woker procs }
     fiCurrentIndex: integer;
@@ -105,6 +106,7 @@ type
     property SourceCodePage: Integer read fiSourceCodePage write fiSourceCodePage;
     property ReadCodePageDirective: Boolean read fbReadCodePageDirective write fbReadCodePageDirective;
     property EffectiveCodePage: Integer read fiEffectiveCodePage;
+    property PreserveLineBreaks: Boolean read fbPreserveLineBreaks write fbPreserveLineBreaks;
   end;
 
 
@@ -382,6 +384,7 @@ end;
 function TBuildTokenList.TryReturn(const pcToken: TSourceToken): boolean;
 var
   chNext: Char;
+  Width: Integer;
 begin
   Result := False;
   if not CharIsReturn(Current) then
@@ -389,6 +392,14 @@ begin
 
   Result := True;
   pcToken.TokenType  := ttReturn;
+  if fbPreserveLineBreaks then
+  begin
+    Width := SourceLineBreakWidth(fsSourceCode, fiCurrentIndex);
+    pcToken.SourceCode := CurrentChars(Width);
+    Consume(Width);
+    Exit;
+  end;
+
   pcToken.SourceCode := Current;
   Consume;
   if fiCurrentIndex > Length(fsSourceCode) then

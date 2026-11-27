@@ -69,7 +69,7 @@ type
     procedure Clear; override;
 
     function Add(const pcToken: TSourceToken): integer;
-    procedure SetXYPositions;
+    procedure SetXYPositions(const pbPreserveLineBreaks: Boolean = False);
     procedure Insert(const piIndex: integer; const pcItem: TSourceToken);
     function Extract: TSourceToken;
     function EOF: boolean;
@@ -272,7 +272,7 @@ begin
     Result := lc.WordType;
 end;
 
-procedure TSourceTokenList.SetXYPositions;
+procedure TSourceTokenList.SetXYPositions(const pbPreserveLineBreaks: Boolean);
 var
   liLoop:   integer;
   liX, liY: integer;
@@ -286,7 +286,11 @@ begin
     lcToken := TSourceToken(List[liLoop]);
     lcToken.XPosition := liX;
     lcToken.YPosition := liY;
-    AdvanceTextPos(lcToken.SourceCode, liX, liY);
+    if pbPreserveLineBreaks and
+      (lcToken.TokenType in [ttReturn, ttComment, ttConditionalCompilationRemoved]) then
+      AdvanceSourceTextPos(lcToken.SourceCode, liX, liY)
+    else
+      AdvanceTextPos(lcToken.SourceCode, liX, liY);
     Inc(liLoop);
   end;
 end;

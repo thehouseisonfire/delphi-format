@@ -79,7 +79,7 @@ end;
 function TVisitSetXY.VisitSourceToken(const pcToken: TObject): boolean;
 var
   lcToken: TSourceToken;
-  I: Integer;
+  I, OriginalY: Integer;
 begin
   Result := False;
   lcToken := TSourceToken(pcToken);
@@ -98,25 +98,13 @@ begin
   lcToken.YPosition := fiY;
   lcToken.SolidTokenOnLineIndex := fiSolidTokenOnLineIndex;
 
-  if fbPreservePositions and (lcToken.TokenType in [ttComment, ttConditionalCompilationRemoved]) then
+  if fbPreservePositions and
+    (lcToken.TokenType in [ttReturn, ttComment, ttConditionalCompilationRemoved]) then
   begin
-    // Comment text may use either newline convention regardless of the host.
-    I := 1;
-    while I <= Length(lcToken.SourceCode) do
-    begin
-      if CharIsReturn(lcToken.SourceCode[I]) then
-      begin
-        if (lcToken.SourceCode[I] = #13) and (I < Length(lcToken.SourceCode)) and
-          (lcToken.SourceCode[I + 1] = #10) then
-          Inc(I);
-        Inc(fiY);
-        fiX := 1;
-        fiSolidTokenOnLineIndex := 0;
-      end
-      else
-        Inc(fiX);
-      Inc(I);
-    end;
+    OriginalY := fiY;
+    AdvanceSourceTextPos(lcToken.SourceCode, fiX, fiY);
+    if fiY <> OriginalY then
+      fiSolidTokenOnLineIndex := 0;
     Exit;
   end;
 

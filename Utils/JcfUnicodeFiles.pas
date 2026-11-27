@@ -46,10 +46,11 @@ procedure WriteTextFile(const psFileName: string; const psContents: String;
 
 { Preserve bytes in ASCII-compatible source, including BOM-less files whose
   encoding cannot be inferred. }
-procedure ReadSourceFile(const psFileName: string; out psContents: string;
+procedure ReadSourceFile(const psFileName: string; const pbPreserveLineBreaks: Boolean; out psContents: string;
   out peContentType: TFileContentType; out peReturns: TReturnChars);
 procedure WriteSourceFile(const psFileName, psContents: string;
   const peContentType: TFileContentType);
+function SameSourceLineEndings(const psBefore, psAfter: string): Boolean;
 
 
 implementation
@@ -455,7 +456,7 @@ var
   end;
 end;
 
-procedure ReadSourceFile(const psFileName: string; out psContents: string;
+procedure ReadSourceFile(const psFileName: string; const pbPreserveLineBreaks: Boolean; out psContents: string;
   out peContentType: TFileContentType; out peReturns: TReturnChars);
 var
   Stream: TFileStream;
@@ -502,13 +503,17 @@ begin
 
   if (peContentType = eUtf8) and not IsValidUtf8(psContents) then
     raise Exception.Create('Invalid UTF-8 after UTF-8 BOM');
+  if Pos(#0, psContents) > 0 then
+    raise Exception.Create('NUL byte in source file');
 
   peReturns := rcLeaveAsIs;
+  if pbPreserveLineBreaks then
+    Exit;
+
   I := 1;
   while I <= Length(psContents) do
   begin
     case psContents[I] of
-      #0: raise Exception.Create('NUL byte in source file');
       #10: LineEnding := rcLinefeed;
       #13:
         begin
@@ -530,6 +535,34 @@ begin
   end;
   if peReturns = rcLeaveAsIs then
     peReturns := rcPlatform;
+end;
+
+function SameSourceLineEndings(const psBefore, psAfter: string): Boolean;
+var
+  BeforeIndex, AfterIndex, BeforeWidth, AfterWidth: Integer;
+
+  function NextLineBreak(const Text: string; var Index: Integer): Integer;
+  begin
+    while (Index <= Length(Text)) and not CharIsReturn(Text[Index]) do
+      Inc(Index);
+    Result := SourceLineBreakWidth(Text, Index);
+  end;
+
+begin
+  BeforeIndex := 1;
+  AfterIndex := 1;
+  repeat
+    BeforeWidth := NextLineBreak(psBefore, BeforeIndex);
+    AfterWidth := NextLineBreak(psAfter, AfterIndex);
+    if BeforeWidth <> AfterWidth then
+      Exit(False);
+    if BeforeWidth = 0 then
+      Exit(True);
+    if psBefore[BeforeIndex] <> psAfter[AfterIndex] then
+      Exit(False);
+    Inc(BeforeIndex, BeforeWidth);
+    Inc(AfterIndex, AfterWidth);
+  until False;
 end;
 
 procedure WriteSourceFile(const psFileName, psContents: string;

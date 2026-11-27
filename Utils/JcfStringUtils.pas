@@ -106,6 +106,7 @@ function CharIsWordChar(const c: Char): Boolean;
 function CharIsControl(const C: Char): Boolean;
 function CharIsDigit(const C: Char): Boolean;
 function CharIsReturn(const C: Char): Boolean;
+function SourceLineBreakWidth(const S: string; const Index: Integer): Integer;
 function CharIsWhiteSpace(const C: Char): Boolean;
 function CharIsWhiteSpaceNoReturn(const c: Char): boolean;
 function CharIsPuncChar(const c: Char): boolean;
@@ -282,6 +283,17 @@ end;
 function CharIsReturn(const C: Char): Boolean;
 begin
   Result := CharInSet(C, [NativeLineFeed, NativeCarriageReturn]);
+end;
+
+function SourceLineBreakWidth(const S: string; const Index: Integer): Integer;
+begin
+  Result := 0;
+  if (Index > Length(S)) or not CharIsReturn(S[Index]) then
+    Exit;
+  Result := 1;
+  if (S[Index] = NativeCarriageReturn) and (Index < Length(S)) and
+    (S[Index + 1] = NativeLineFeed) then
+    Result := 2;
 end;
 
 function CharIsWhiteSpace(const C: Char): Boolean;

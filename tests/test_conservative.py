@@ -309,8 +309,6 @@ class ConservativeFormattingTests(unittest.TestCase):
             "UTF-8 surrogate": codecs.BOM_UTF8 + b"program Demo; begin end.{\xed\xa0\x80}",
             "out-of-range UTF-8": codecs.BOM_UTF8 + b"program Demo; begin end.{\xf4\x90\x80\x80}",
             "embedded NUL": b"program Demo; begin end.\0truncated",
-            "mixed EOL": b"program Demo;\r\nbegin\nend.\r\n",
-            "lone CR": b"program Demo;\rbegin\rend.\r",
             "parse error": b"program Demo;\nbegin\nX := ;\nend.\n",
             "lexer error": b"program Demo;\nbegin\nX := 'missing quote\nend.\n",
             "unterminated brace comment": b"program Demo;\nbegin\nend.\n{unfinished",
@@ -323,6 +321,62 @@ class ConservativeFormattingTests(unittest.TestCase):
                 self.run_formatter("-backup", success=False)
                 self.assertEqual(self.source.read_bytes(), source)
                 self.assertEqual(self.backup.read_bytes(), b"previous backup")
+
+    def test_mixed_line_endings_preserve_every_boundary_and_bom(self):
+        cases = (
+            (b"", "cp1252", "\r"),
+            (codecs.BOM_UTF8, "utf-8", "\r\n"),
+            (b"", "cp1252", "\r\n"),
+        )
+        for bom, encoding, eol in cases:
+            with self.subTest(bom=bom, eol=eol):
+                text = f"program Demo;{eol}{{Olá\r comment\n tail}}\nbegin\r\n\r  Ação:='Preço';\rend."
+                source = bom + text.encode(encoding)
+                expected = bom + text.replace(":=", " := ").encode(encoding)
+                self.source.write_bytes(source)
+                self.run_formatter("-backup")
+                self.assertEqual(self.backup.read_bytes(), source)
+                self.assertEqual(self.source.read_bytes(), expected)
+                stat = self.source.stat()
+                self.run_formatter("-inplace")
+                self.assertEqual(self.source.read_bytes(), expected)
+                self.assertEqual(self.source.stat().st_mtime_ns, stat.st_mtime_ns)
+
+    def test_lone_cr_is_preserved(self):
+        self.check_fixture("accented_identifiers", "cp1252", "\r")
+
+    def test_mixed_endings_are_rejected_when_wrapping_is_enabled(self):
+        config = self.work / "wrapping.cfg"
+        config.write_text(CONFIG.read_text().replace(
+            "<PreserveLineBreaks>True</PreserveLineBreaks>",
+            "<PreserveLineBreaks>False</PreserveLineBreaks>",
+        ))
+        for source, reason in (
+            (b"program Demo;\r\nbegin\nend.\r\n", b"Mixed line endings"),
+            (b"program Demo;\rbegin\rend.\r", b"Unsupported CR line ending"),
+        ):
+            with self.subTest(reason=reason):
+                self.source.write_bytes(source)
+                result = self.run_formatter("-inplace", config=config, success=False)
+                self.assertIn(reason, result.stdout + result.stderr)
+                self.assertEqual(self.source.read_bytes(), source)
+
+    def test_mixed_endings_report_physical_line_numbers(self):
+        source = b"program Demo;\n\r\n{outer\r first\n last}\r\nbegin\rX := ;\nend."
+        self.source.write_bytes(source)
+        result = self.run_formatter("-inplace", success=False)
+        self.assertIn(b"(7:6)", result.stdout + result.stderr)
+        self.assertEqual(self.source.read_bytes(), source)
+
+    def test_newline_merge_is_rejected_before_writing(self):
+        # Removing trailing spaces here would merge the bare CR and LF.
+        source = b"program Demo;\rbegin\r   \nValue:=1;\rend.\n"
+        self.source.write_bytes(source)
+        self.backup.write_bytes(b"previous backup")
+        result = self.run_formatter("-backup", success=False)
+        self.assertIn(b"changed the source line-ending sequence", result.stdout + result.stderr)
+        self.assertEqual(self.source.read_bytes(), source)
+        self.assertEqual(self.backup.read_bytes(), b"previous backup")
 
     def test_output_failure_keeps_source(self):
         source = b"program Demo;\nbegin\nValue:=10;\nend.\n"

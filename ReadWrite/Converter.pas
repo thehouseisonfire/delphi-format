@@ -173,9 +173,10 @@ begin
       try
         fcTokeniser.SourceCode := InputCode;
         fcTokeniser.FileName := FileName;
+        fcTokeniser.PreserveLineBreaks := FormatSettings.Returns.PreserveLineBreaks;
         lcTokenList := fcTokeniser.BuildTokenList;
         fiTokenCount := lcTokenList.Count;
-        lcTokenList.SetXYPositions;
+        lcTokenList.SetXYPositions(fcTokeniser.PreserveLineBreaks);
 
         if FormatSettings.PreProcessor.Enabled then
           RemoveConditionalCompilation(lcTokenList);

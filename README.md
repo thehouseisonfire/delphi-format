@@ -185,11 +185,12 @@ Use the supplied profile with the normal formatter CLI.
 ./pascal-format -config=pascal-format.conservative.cfg -backup MyUnit.pas
 ```
 
-Each preservation option defaults to `False`. To adapt an existing configuration, add the applicable options to its sections.
+The preservation switches default to `False`. To adapt an existing configuration, add the applicable options to its sections.
 
 | Section | Setting | Behavior when enabled |
 | --- | --- | --- |
-| `File` | `PreserveFileFormat` | Preserves the encoding of BOM-less ASCII-compatible files, preserves a UTF-8 BOM when present, and uses the input’s LF or CRLF convention for output. |
+| `File` | `PreserveFileFormat` | Writes original source bytes without transcoding, preserves BOM status, and preserves the input line endings. Mixed endings require `PreserveLineBreaks`. |
+| `File` | `BomlessCodePage` | Selects the encoding used to recognize identifiers in BOM-less files with `PreserveFileFormat`. Use `1252` for Windows-1252 or `65001` for UTF-8. The default `0` leaves the encoding unspecified. The conservative profile selects `1252`. |
 | `Indent` | `PreserveContinuationIndent` | Moves continuation lines with their enclosing code. Existing token-column alignments also follow spacing changes on the anchor line. |
 | `Returns` | `PreserveLineBreaks` | Keeps existing line breaks and blank lines in the clarify layout passes, including the final newline if present. |
 | `Align` | `PreserveAssignmentAlignment` | Keeps existing groups of assignment operators, declaration colons, and constant declaration equals signs that share a column. Ordinary spacing still follows the spacing settings. |
@@ -201,7 +202,9 @@ Each preservation option defaults to `False`. To adapt an existing configuration
 
 The profile disables capitalization and conditional preprocessing. With capitalization disabled, built-in types keep their original spelling, including `String` and `string`.
 
-BOM-less input is handled as bytes without guessing a code page. Files with UTF-16 or UTF-32 BOMs, invalid BOM-marked UTF-8, NUL bytes, mixed line endings, or CR-only endings fail before output is written.
+A UTF-8 BOM takes precedence over `BomlessCodePage`. An unconditional `{$CODEPAGE UTF8}` or `{$CODEPAGE 1252}` directive can select the encoding in a BOM-less file before its first non-ASCII identifier. Conflicting declarations and malformed UTF-8 fail before writing. Conditional declarations are never used to choose an encoding. Files with a UTF-16 or UTF-32 BOM or an embedded NUL also fail before writing.
+
+With both file format and line-break preservation enabled, CRLF, LF, and bare CR retain their exact sequence, including inside multiline comments. Formatting fails before writing if it changes that sequence. Profiles that allow line insertion or removal still reject mixed and bare-CR endings when file format preservation is enabled.
 
 ### Format a directory tree
 

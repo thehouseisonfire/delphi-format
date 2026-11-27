@@ -61,6 +61,7 @@ function Float2Str(const d: double): string;
 function SetFileNameExtension(const psFileName, psExt: string): string;
 
 procedure AdvanceTextPos(const AText: String; var ARow, ACol: integer);
+procedure AdvanceSourceTextPos(const AText: string; var AX, AY: Integer);
 function LastLineLength(const AString: string): integer;
 
 { split into lines at CrLf or Lf}
@@ -312,6 +313,28 @@ begin
 
       if ARow < 1 then
         ARow := 1;
+    end;
+  end;
+end;
+
+procedure AdvanceSourceTextPos(const AText: string; var AX, AY: Integer);
+var
+  Index, Width: Integer;
+begin
+  Index := 1;
+  while Index <= Length(AText) do
+  begin
+    Width := SourceLineBreakWidth(AText, Index);
+    if Width = 0 then
+    begin
+      Inc(AX);
+      Inc(Index);
+    end
+    else
+    begin
+      AX := 1;
+      Inc(AY);
+      Inc(Index, Width);
     end;
   end;
 end;

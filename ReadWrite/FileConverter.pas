@@ -119,7 +119,7 @@ uses
   SysUtils,
   { local }
   JcfStringUtils, JcfSystemUtils,
-  JcfMiscFunctions, JcfSettings, JcfUnicodeFiles, SettingsTypes;
+  JcfMiscFunctions, JcfSettings, JcfUnicodeFiles, SetClarify, SettingsTypes;
 
 constructor TFileConverter.Create;
 begin
@@ -272,7 +272,7 @@ procedure TFileConverter.ProcessFile(const psInputFileName, psOutputFileName: st
 
 var
   lsOut, lsTemp, lsSourceCode: string;
-  lbPreserveFileFormat, lbChanged: Boolean;
+  lbPreserveFileFormat, lbPreserveLineBreaks, lbChanged: Boolean;
   leContentType: TFileContentType;
   leSourceReturns, lePreviousReturns: TReturnChars;
 begin
@@ -288,11 +288,13 @@ begin
     SendStatusMessage(psInputFileName, 'Formatting file ' + psInputFileName,
       mtProgress, -1, -1);
     lbPreserveFileFormat := FormatSettings.FileSettings.PreserveFileFormat;
+    lbPreserveLineBreaks := lbPreserveFileFormat and FormatSettings.Returns.PreserveLineBreaks and
+      not FormatSettings.Obfuscate.Enabled and (FormatSettings.Clarify.OnceOffs <> eRunOnly);
     lePreviousReturns := FormatSettings.Returns.ReturnChars;
     try
       if lbPreserveFileFormat then
       begin
-        ReadSourceFile(psInputFileName, lsSourceCode, leContentType, leSourceReturns);
+        ReadSourceFile(psInputFileName, lbPreserveLineBreaks, lsSourceCode, leContentType, leSourceReturns);
         FormatSettings.Returns.ReturnChars := leSourceReturns;
         if leContentType = eUtf8 then
           fcConverter.SetSourceEncoding(Utf8CodePage, False)
@@ -317,6 +319,9 @@ begin
       Inc(fiFailedCount);
       Exit;
     end;
+
+    if lbPreserveLineBreaks and not SameSourceLineEndings(lsSourceCode, fcConverter.OutputCode) then
+      raise Exception.Create('Formatting changed the source line-ending sequence');
 
     lsOut := GetOutputFileName(psInputFileName, psOutputFileName, BackupMode);
     if BackupMode = cmSeparateOutput then
