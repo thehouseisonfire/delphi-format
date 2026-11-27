@@ -57,7 +57,7 @@ implementation
 
 uses
   { delphi }
-  Classes, SysUtils, Dialogs, JcfStringUtils;
+  Classes, SysUtils, {$IFNDEF FPC}Dialogs, {$ENDIF}JcfStringUtils;
 
 const
   // byte order markers (BOM)

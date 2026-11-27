@@ -35,13 +35,13 @@ interface
 
 uses
 {$IFDEF FPC}
-  Dialogs,
+  Dummy;
 {$ELSE}
   {$IFDEF WIN32}
   {$WARNINGS OFF}FileCtrl,{$WARNINGS ON}
   {$ENDIF}
-{$ENDIF}
   Dummy;
+{$ENDIF}
 
 function FileIsReadOnly(const ps: string): boolean;
 

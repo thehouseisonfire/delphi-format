@@ -164,7 +164,8 @@ implementation
 
 uses
   { delphi }
-  {$IFNDEF FPC}Windows,{$ELSE}LazFileUtils, LazUTF8,{$ENDIF} SysUtils, Dialogs,
+  {$IFNDEF FPC}Windows,{$ELSE}LazFileUtils, LazUTF8,{$ENDIF} SysUtils,
+  {$IFNDEF FPC}Dialogs,{$ENDIF}
   { local }
   JcfStringUtils,
   JcfSetBase,

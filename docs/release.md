@@ -6,7 +6,7 @@ O ponto de partida local era `main` em `c865428`, 13 commits à frente de `origi
 
 ## Compilação e verificação
 
-- **Linux x64**, Free Pascal 3.2.2, FCL e Free Vision. Execute `bash build.sh`. O workflow usa Ubuntu 22.04.
+- **Linux x64**, Free Pascal 3.2.2 e FCL. Execute `bash build.sh`. O workflow usa Ubuntu 22.04.
 - **Windows x64**, Free Pascal 3.2.2 com o alvo Win64. Execute `powershell.exe -NoProfile -File .\distribution\build-windows.ps1` com o compilador no PATH ou passe `-Compiler` com o caminho de `fpc.exe`. O manifesto do processo habilita caminhos UTF-8 a partir do Windows 10 versão 1903. [Instaladores oficiais do Free Pascal](https://downloads.freepascal.org/fpc/dist/3.2.2/i386-win32/)
 - Execute `python -B -m unittest discover -s tests -v` nas duas plataformas. No Windows, defina `JCF_EXECUTABLE=pascal-format.exe` no ambiente do processo de teste.
 - Execute `python distribution/package.py 1.0.0 release` em cada plataforma. O pacote usa o único perfil de distribuição `pascal-format.conservative.cfg`, distribuído como `pascal-format.cfg`. `distribution/check-package.py` testa o executável extraído do pacote e grava as saídas para comparação direta entre as plataformas. `distribution/check-install.ps1` verifica o ciclo do instalador no Windows.

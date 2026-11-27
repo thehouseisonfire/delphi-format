@@ -57,7 +57,7 @@ The [validation report](docs/validation.md) records the final 2,210-entry corpus
 
 ## Build, install, and test
 
-The verified Linux build uses Free Pascal 3.2.2 for x86-64 with the FCL and Free Vision units, Bash, and the vendored Lazarus utilities. The regression suite uses Python 3 and the standard library.
+The verified Linux build uses Free Pascal 3.2.2 for x86-64 with the FCL units, Bash, and the vendored Lazarus utilities. The regression suite uses Python 3 and the standard library.
 
 ```sh
 bash build.sh

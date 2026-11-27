@@ -63,7 +63,7 @@ type
 implementation
 
 uses
-  { delphi }SysUtils, Dialogs;
+  { delphi }SysUtils{$IFNDEF FPC}, Dialogs{$ENDIF};
 
 const
   REG_ENABLED = 'Enabled';
@@ -158,7 +158,11 @@ begin
     begin
       lsNewWord := DefaultWordsWithCaps[liLoop];
       if fcWords.IndexOf(lsNewWord) >= 0 then
+      {$IFDEF FPC}
+        WriteLn('TSetAnyWordCaps.Read: duplicate default word: ' + lsNewWord)
+      {$ELSE}
         ShowMessage('TSetAnyWordCaps.Read: duplicate default word: ' + lsNewWord)
+      {$ENDIF}
       else
         fcWords.Add(lsNewWord);
     end;
