@@ -5129,8 +5129,8 @@ begin
   if fcTokenList.FirstSolidTokenType = ttNot then
     Recognise(ttNot);
 
-  if fcTokenList.FirstSolidTokenType = ttMinus then
-    Recognise(ttMinus);
+  if fcTokenList.FirstSolidTokenType in [ttPlus, ttMinus] then
+    Recognise([ttPlus, ttMinus]);
 
   if fcTokenList.FirstSolidTokenType = ttAt then
     Recognise(ttAt);

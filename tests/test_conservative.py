@@ -116,6 +116,16 @@ class ConservativeFormattingTests(unittest.TestCase):
                 self.run_formatter("-inplace")
                 self.assertEqual(self.source.read_bytes(), formatted)
 
+    def test_asm_unary_plus_in_signed_and_nested_offsets(self):
+        self.check_fixture("asm_unary_plus", newline="\r\n")
+
+    def test_asm_unary_plus_requires_an_operand(self):
+        source = b"program Demo;\nbegin\n  asm\n    mov eax, [ebx + (+)]\n  end;\nend.\n"
+        self.source.write_bytes(source)
+        result = self.run_formatter("-inplace", success=False)
+        self.assertNotIn(b"AccessViolation", result.stdout + result.stderr)
+        self.assertEqual(self.source.read_bytes(), source)
+
     def test_obfuscation_preserves_escaped_identifier_case_and_word_boundaries(self):
         self.source.write_bytes(
             b"program Demo; var Plain: Integer; begin asm mov eax, &Plain end; end.\n"
