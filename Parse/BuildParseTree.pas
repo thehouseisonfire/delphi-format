@@ -3555,13 +3555,15 @@ begin
         RecogniseFunctionDecl(false);
       ttConstructor:
         RecogniseConstructorDecl;
+      ttDestructor:
+        RecogniseDestructorDecl;
       ttOperator:
         RecogniseClassOperator(True);
       else
         raise TEParseError.Create('expected class procedure or class function', lc);
     end;{ class proc or class function
         or in delphi.net
-        class constructor or operator }
+        class constructor, destructor or operator }
   else
     raise TEParseError.Create('expected procedure or function', lc);
   end;
@@ -4048,6 +4050,9 @@ begin
   //DestructorHeading -> DESTRUCTOR Ident [FormalParameters]
   PushNode(nDestructorHeading);
 
+  if fcTokenList.FirstSolidTokenType = ttClass then
+    Recognise(ttClass);
+
   Recognise(ttDestructor);
   RecogniseMethodName( not pbDeclaration);
   if fcTokenList.FirstSolidTokenType = ttOpenBracket then
@@ -4333,12 +4338,14 @@ begin
           RecogniseProperty;
         ttConstructor:
           RecogniseConstructorHeading(True);
+        ttDestructor:
+          RecogniseDestructorHeading(True);
         ttOperator:
           RecogniseClassOperator(False);
         else
           raise TEParseError.Create('Expected class procedure or class function', lc);
       end;{ 'class' must be followed by 'procedure' or 'function'
-         or in Delphi.Net: "var", "property", "constructor" or "operator"
+         or in Delphi.Net: "var", "property", "constructor", "destructor" or "operator"
         }
     ttConstructor:
     begin

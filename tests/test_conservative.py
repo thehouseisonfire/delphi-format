@@ -146,6 +146,16 @@ class ConservativeFormattingTests(unittest.TestCase):
                 self.run_formatter("-inplace", success=False)
                 self.assertEqual(self.source.read_bytes(), source)
 
+    def test_class_destructor_declarations_and_qualified_implementations(self):
+        self.check_fixture("class_destructors")
+
+    def test_unqualified_class_destructor_implementation_preserves_source(self):
+        source = b"program Demo; class destructor UnInitialize; begin end; begin end.\r\n"
+        self.source.write_bytes(source)
+        result = self.run_formatter("-inplace", success=False)
+        self.assertNotIn(b"AccessViolation", result.stdout + result.stderr)
+        self.assertEqual(self.source.read_bytes(), source)
+
     def test_record_helpers_and_contextual_helper_identifiers(self):
         self.check_fixture("record_helpers")
 
