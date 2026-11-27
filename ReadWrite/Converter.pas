@@ -87,6 +87,7 @@ type
     destructor Destroy; override;
 
     procedure Clear;
+    procedure SetSourceEncoding(const piCodePage: Integer; const pbReadDirective: Boolean);
     procedure Convert;
     procedure ConvertPart(const piStartIndex, piEndIndex: Integer);
 
@@ -147,6 +148,12 @@ begin
   fcSingleProcess := nil;
 end;
 
+procedure TConverter.SetSourceEncoding(const piCodePage: Integer; const pbReadDirective: Boolean);
+begin
+  fcTokeniser.SourceCodePage := piCodePage;
+  fcTokeniser.ReadCodePageDirective := pbReadDirective;
+end;
+
 procedure TConverter.Convert;
 var
   lcTokenList: TSourceTokenList;
@@ -186,6 +193,9 @@ begin
           ApplyProcesses;
 
         CollectOutput(fcBuildParseTree.Root);
+        if fcTokeniser.ReadCodePageDirective and
+          (fcTokeniser.EffectiveCodePage = Utf8CodePage) and not IsValidUtf8(fsOutputCode) then
+          raise Exception.Create('Formatting produced invalid UTF-8');
       except
         on E: Exception do
         begin

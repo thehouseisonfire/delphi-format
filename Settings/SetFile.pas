@@ -42,6 +42,7 @@ type
   TSetFile = class(TSetBase)
   private
     fbPreserveFileFormat: Boolean;
+    fiBomlessCodePage: Integer;
 
   public
     constructor Create;
@@ -50,12 +51,14 @@ type
     procedure ReadFromStream(const pcStream: TSettingsInput); override;
 
     property PreserveFileFormat: Boolean read fbPreserveFileFormat write fbPreserveFileFormat;
+    property BomlessCodePage: Integer read fiBomlessCodePage write fiBomlessCodePage;
   end;
 
 implementation
 
 const
   REG_PRESERVE_FILE_FORMAT = 'PreserveFileFormat';
+  REG_BOMLESS_CODE_PAGE = 'BomlessCodePage';
 
 constructor TSetFile.Create;
 begin
@@ -67,12 +70,14 @@ procedure TSetFile.ReadFromStream(const pcStream: TSettingsInput);
 begin
   Assert(pcStream <> nil);
   fbPreserveFileFormat := pcStream.Read(REG_PRESERVE_FILE_FORMAT, False);
+  fiBomlessCodePage := pcStream.Read(REG_BOMLESS_CODE_PAGE, 0);
 end;
 
 procedure TSetFile.WriteToStream(const pcOut: TSettingsOutput);
 begin
   Assert(pcOut <> nil);
   pcOut.Write(REG_PRESERVE_FILE_FORMAT, fbPreserveFileFormat);
+  pcOut.Write(REG_BOMLESS_CODE_PAGE, fiBomlessCodePage);
 end;
 
 end.

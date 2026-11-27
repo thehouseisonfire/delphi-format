@@ -56,7 +56,7 @@ implementation
 
 uses
   { delphi }
-  Classes, SysUtils, Dialogs;
+  Classes, SysUtils, Dialogs, JcfStringUtils;
 
 const
   // byte order markers (BOM)
@@ -453,54 +453,6 @@ var
   finally
     fs.Free;
   end;
-end;
-
-function IsValidUtf8(const psContents: string): Boolean;
-var
-  I, Count, Lead, MinByte, MaxByte, Value: Integer;
-begin
-  Result := False;
-  I := 1;
-  while I <= Length(psContents) do
-  begin
-    Lead := Ord(psContents[I]);
-    Inc(I);
-    if Lead < $80 then
-      Continue;
-
-    MinByte := $80;
-    MaxByte := $BF;
-    case Lead of
-      $C2..$DF: Count := 1;
-      $E0..$EF:
-        begin
-          Count := 2;
-          if Lead = $E0 then MinByte := $A0;
-          if Lead = $ED then MaxByte := $9F;
-        end;
-      $F0..$F4:
-        begin
-          Count := 3;
-          if Lead = $F0 then MinByte := $90;
-          if Lead = $F4 then MaxByte := $8F;
-        end;
-    else
-      Exit;
-    end;
-    if Count > Length(psContents) - I + 1 then
-      Exit;
-    while Count > 0 do
-    begin
-      Value := Ord(psContents[I]);
-      if (Value < MinByte) or (Value > MaxByte) then
-        Exit;
-      MinByte := $80;
-      MaxByte := $BF;
-      Inc(I);
-      Dec(Count);
-    end;
-  end;
-  Result := True;
 end;
 
 procedure ReadSourceFile(const psFileName: string; out psContents: string;

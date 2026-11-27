@@ -91,6 +91,9 @@ const
   NativeDoubleQuote = Char('"');
   NativeSingleQuote = Char('''');
 
+  Windows1252CodePage = 1252;
+  Utf8CodePage = 65001;
+
 
 {$IFNDEF DELPHI12}
 {$IFNDEF DELPHI14}
@@ -106,6 +109,8 @@ function CharIsReturn(const C: Char): Boolean;
 function CharIsWhiteSpace(const C: Char): Boolean;
 function CharIsWhiteSpaceNoReturn(const c: Char): boolean;
 function CharIsPuncChar(const c: Char): boolean;
+function Utf8CodePoint(const S: string; const Index: Integer; out CodePoint: Cardinal): Integer;
+function IsValidUtf8(const S: string): Boolean;
 
 function StrIsAlpha(const S: string): Boolean;
 function StrIsAlphaNum(const S: string): Boolean;
@@ -187,6 +192,76 @@ end;
 function CharIsAlphaNum(const C: Char): Boolean;
 begin
   Result := CharIsAlpha(C) or CharIsDigit(C);
+end;
+
+function Utf8CodePoint(const S: string; const Index: Integer; out CodePoint: Cardinal): Integer;
+var
+  Lead, Count, Offset, Value, MinByte, MaxByte: Integer;
+begin
+  Result := 0;
+  CodePoint := 0;
+  if (Index < 1) or (Index > Length(S)) then
+    Exit;
+
+  Lead := Ord(S[Index]);
+  MinByte := $80;
+  MaxByte := $BF;
+  case Lead of
+    0..$7F: Count := 1;
+    $C2..$DF: Count := 2;
+    $E0..$EF:
+      begin
+        Count := 3;
+        if Lead = $E0 then MinByte := $A0;
+        if Lead = $ED then MaxByte := $9F;
+      end;
+    $F0..$F4:
+      begin
+        Count := 4;
+        if Lead = $F0 then MinByte := $90;
+        if Lead = $F4 then MaxByte := $8F;
+      end;
+  else
+    Exit;
+  end;
+
+  if Count > Length(S) - Index + 1 then
+    Exit;
+  if Count = 1 then
+    CodePoint := Lead
+  else
+    CodePoint := Lead and ($7F shr Count);
+  for Offset := 1 to Count - 1 do
+  begin
+    Value := Ord(S[Index + Offset]);
+    if (Value < MinByte) or (Value > MaxByte) then
+      Exit;
+    CodePoint := (CodePoint shl 6) or (Value and $3F);
+    MinByte := $80;
+    MaxByte := $BF;
+  end;
+  Result := Count;
+end;
+
+function IsValidUtf8(const S: string): Boolean;
+var
+  Index, Width: Integer;
+  CodePoint: Cardinal;
+begin
+  Index := 1;
+  while Index <= Length(S) do
+  begin
+    if Ord(S[Index]) < $80 then
+      Inc(Index)
+    else
+    begin
+      Width := Utf8CodePoint(S, Index, CodePoint);
+      if Width = 0 then
+        Exit(False);
+      Inc(Index, Width);
+    end;
+  end;
+  Result := True;
 end;
 
 function CharIsWordChar(const c: Char): Boolean;

@@ -47,6 +47,9 @@ type
     { property implementation }
     fsSourceCode: String;
     fsFileName: string;
+    fiSourceCodePage, fiEffectiveCodePage, fiDeclaredCodePage: Integer;
+    fiConditionalDepth: Integer;
+    fbReadCodePageDirective, fbConditionalCodePage, fbNonAsciiCode: Boolean;
 
     { woker procs }
     fiCurrentIndex: integer;
@@ -84,6 +87,8 @@ type
 
     function TryPunctuation(const pcToken: TSourceToken): boolean;
     function TryWord(const pcToken: TSourceToken): boolean;
+    function IdentifierCharWidth(const pbAllowDigit: Boolean): Integer;
+    procedure ReadEncodingDirective(const pcToken: TSourceToken);
 
     function GetNextToken: TSourceToken;
 
@@ -97,13 +102,16 @@ type
 
     property SourceCode: String read fsSourceCode write SetSourceCode;
     property FileName: string read fsFileName write fsFileName;
+    property SourceCodePage: Integer read fiSourceCodePage write fiSourceCodePage;
+    property ReadCodePageDirective: Boolean read fbReadCodePageDirective write fbReadCodePageDirective;
+    property EffectiveCodePage: Integer read fiEffectiveCodePage;
   end;
 
 
 implementation
 
 uses
-  SysUtils, //Forms,
+  SysUtils, Character,
   { local }
   JcfStringUtils, JcfSystemUtils;
 
@@ -137,6 +145,8 @@ end;
 function TBuildTokenList.GetNextToken: TSourceToken;
 var
   lcNewToken: TSourceToken;
+  liWidth: Integer;
+  liCodePoint: Cardinal;
 
   procedure DoAllTheTries;
   begin
@@ -160,6 +170,20 @@ var
 
     if TryWord(lcNewToken) then
       exit;
+    if (Ord(Current) >= $80) and
+      (fbReadCodePageDirective or (fiEffectiveCodePage <> 0)) then
+    begin
+      lcNewToken.TokenType := ttUnknown;
+      if fiEffectiveCodePage = Utf8CodePage then
+        liWidth := Utf8CodePoint(fsSourceCode, fiCurrentIndex, liCodePoint)
+      else
+        liWidth := 1;
+      if liWidth = 0 then
+        liWidth := 1;
+      lcNewToken.SourceCode := CurrentChars(liWidth);
+      Consume(liWidth);
+      Exit;
+    end;
     if TryNumber(lcNewToken) then
       exit;
     if TryHexNumber(lcNewToken) then
@@ -429,29 +453,141 @@ begin
 end;
 
 
-function TBuildTokenList.TryWord(const pcToken: TSourceToken): boolean;
+function TBuildTokenList.IdentifierCharWidth(const pbAllowDigit: Boolean): Integer;
+var
+  CodePoint, Supplementary: Cardinal;
+  Width: Integer;
+  Encoding: UnicodeString;
+  Category: TUnicodeCategory;
 begin
-  Result := False;
-
-  if not CharIsWordChar(Current) then
-    exit;
-
-  pcToken.SourceCode := Current;
-  Consume;
-
-  { concat any subsequent word chars }
-  while CharIsWordChar(Current) or CharIsDigit(Current) do
+  Result := 0;
+  CodePoint := Ord(Current);
+  if CodePoint < $80 then
   begin
-    pcToken.SourceCode := pcToken.SourceCode + Current;
-    Consume;
+    if CharIsWordChar(Current) or (pbAllowDigit and CharIsDigit(Current)) then
+      Result := 1;
+    Exit;
   end;
 
-  { try to recognise the word as built in }
+  fbNonAsciiCode := True;
+  case fiEffectiveCodePage of
+    Windows1252CodePage:
+      begin
+        Width := 1;
+        // In this range Windows-1252 differs from Latin-1. Only these
+        // entries are letters; the others are punctuation, symbols or undefined.
+        case CodePoint of
+          $8A: CodePoint := $0160;
+          $8C: CodePoint := $0152;
+          $8E: CodePoint := $017D;
+          $9A: CodePoint := $0161;
+          $9C: CodePoint := $0153;
+          $9E: CodePoint := $017E;
+          $9F: CodePoint := $0178;
+          $80..$89, $8B, $8D, $8F..$99, $9B, $9D: Exit;
+        end;
+      end;
+    Utf8CodePage:
+      begin
+        Width := Utf8CodePoint(fsSourceCode, fiCurrentIndex, CodePoint);
+        if Width = 0 then
+          Exit;
+      end;
+  else
+    Exit;
+  end;
+
+  if CodePoint <= $FFFF then
+    Category := TCharacter.GetUnicodeCategory(WideChar(CodePoint))
+  else
+  begin
+    Supplementary := CodePoint - $10000;
+    SetLength(Encoding, 2);
+    Encoding[1] := WideChar($D800 + (Supplementary shr 10));
+    Encoding[2] := WideChar($DC00 + (Supplementary and $3FF));
+    Category := TCharacter.GetUnicodeCategory(Encoding, 1);
+  end;
+  if (Category in [TUnicodeCategory.ucUppercaseLetter, TUnicodeCategory.ucLowercaseLetter,
+    TUnicodeCategory.ucTitlecaseLetter, TUnicodeCategory.ucModifierLetter,
+    TUnicodeCategory.ucOtherLetter]) or
+    (pbAllowDigit and (Category in [TUnicodeCategory.ucDecimalNumber,
+      TUnicodeCategory.ucNonSpacingMark, TUnicodeCategory.ucCombiningMark,
+      TUnicodeCategory.ucEnclosingMark])) then
+    Result := Width;
+end;
+
+function TBuildTokenList.TryWord(const pcToken: TSourceToken): boolean;
+var
+  Start, Width: Integer;
+begin
+  Width := IdentifierCharWidth(False);
+  Result := Width > 0;
+  if not Result then
+    Exit;
+
+  Start := fiCurrentIndex;
+  repeat
+    Consume(Width);
+    Width := IdentifierCharWidth(True);
+  until Width = 0;
+  pcToken.SourceCode := Copy(fsSourceCode, Start, fiCurrentIndex - Start);
+
   pcToken.TokenType := TypeOfToken(pcToken.SourceCode);
   if pcToken.TokenType = ttUnknown then
     pcToken.TokenType := ttIdentifier;
+end;
 
-  Result := True;
+procedure TBuildTokenList.ReadEncodingDirective(const pcToken: TSourceToken);
+var
+  Text, Name, Value: string;
+  I, CodePage: Integer;
+begin
+  if pcToken.CommentStyle = eCompilerDirective then
+    Text := Copy(pcToken.SourceCode, 3, Length(pcToken.SourceCode) - 3)
+  else if (pcToken.CommentStyle = eBracketStar) and
+    (Copy(pcToken.SourceCode, 1, 3) = '(*$') then
+    Text := Copy(pcToken.SourceCode, 4, Length(pcToken.SourceCode) - 5)
+  else
+    Exit;
+
+  I := 1;
+  while (I <= Length(Text)) and (CharIsWordChar(Text[I]) or CharIsDigit(Text[I])) do
+    Inc(I);
+  Name := UpperCase(Copy(Text, 1, I - 1));
+
+  if (Name = 'IF') or (Name = 'IFDEF') or (Name = 'IFNDEF') or (Name = 'IFOPT') then
+    Inc(fiConditionalDepth)
+  else if (Name = 'ENDIF') or (Name = 'IFEND') then
+  begin
+    if fiConditionalDepth > 0 then
+      Dec(fiConditionalDepth);
+  end;
+
+  if Name <> 'CODEPAGE' then
+    Exit;
+  Value := UpperCase(StrTrimQuotes(Trim(Copy(Text, I, MaxInt))));
+  if (Value = 'UTF8') or (Value = 'UTF-8') or (Value = '65001') then
+    CodePage := Utf8CodePage
+  else if (Value = '1252') or (Value = 'CP1252') or (Value = 'WINDOWS-1252') then
+    CodePage := Windows1252CodePage
+  else
+    CodePage := 0;
+
+  if fiConditionalDepth > 0 then
+  begin
+    // Without evaluating symbols, a conditional declaration cannot select
+    // an encoding for non-ASCII code.
+    if CodePage <> fiEffectiveCodePage then
+      fbConditionalCodePage := True;
+    Exit;
+  end;
+  if CodePage = 0 then
+    raise Exception.Create('Unsupported source code page: ' + Value);
+  if ((fiDeclaredCodePage <> 0) and (fiDeclaredCodePage <> CodePage)) or
+    (fbNonAsciiCode and (fiEffectiveCodePage <> CodePage)) then
+    raise Exception.Create('Conflicting or late source code page declaration');
+  fiDeclaredCodePage := CodePage;
+  fiEffectiveCodePage := CodePage;
 end;
 
 function TBuildTokenList.TryWhiteSpace(const pcToken: TSourceToken): boolean;
@@ -698,6 +834,10 @@ function TBuildTokenList.TryPunctuation(const pcToken: TSourceToken): boolean;
   begin
     Result := False;
 
+    if (Ord(ch) >= $80) and
+      (fbReadCodePageDirective or (fiEffectiveCodePage <> 0)) then
+      exit;
+
     if CharInSet(chLast, UnitaryPunctuation) or CharInSet(ch, UnitaryPunctuation) then
       exit;
 
@@ -785,6 +925,14 @@ var
   {$ENDIF}
 begin
   Assert(SourceCode <> '');
+  fiEffectiveCodePage := fiSourceCodePage;
+  fiDeclaredCodePage := 0;
+  fiConditionalDepth := 0;
+  fbNonAsciiCode := False;
+  fbConditionalCodePage := False;
+  if (fiEffectiveCodePage <> 0) and (fiEffectiveCodePage <> Windows1252CodePage) and
+    (fiEffectiveCodePage <> Utf8CodePage) then
+    raise Exception.CreateFmt('Unsupported source code page: %d', [fiEffectiveCodePage]);
 
   {$IFNDEF COMMAND_LINE}
   liCounter := 0;
@@ -796,7 +944,14 @@ begin
     begin
       lcNew := GetNextToken;
       lcList.Add(lcNew);
+      if fbReadCodePageDirective and (lcNew.TokenType = ttComment) then
+        ReadEncodingDirective(lcNew);
     end;
+    if fbConditionalCodePage and fbNonAsciiCode then
+      raise Exception.Create('Conditional source code page is ambiguous for non-ASCII code');
+    if fbReadCodePageDirective and (fiEffectiveCodePage = Utf8CodePage) and
+      not IsValidUtf8(fsSourceCode) then
+      raise Exception.Create('Invalid UTF-8 in source with declared code page');
     Result := lcList;
   except
     while not lcList.EOF do

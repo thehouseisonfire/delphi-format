@@ -294,9 +294,16 @@ begin
       begin
         ReadSourceFile(psInputFileName, lsSourceCode, leContentType, leSourceReturns);
         FormatSettings.Returns.ReturnChars := leSourceReturns;
+        if leContentType = eUtf8 then
+          fcConverter.SetSourceEncoding(Utf8CodePage, False)
+        else
+          fcConverter.SetSourceEncoding(FormatSettings.FileSettings.BomlessCodePage, True);
       end
       else
+      begin
         ReadTextFile(psInputFileName, lsSourceCode, leContentType);
+        fcConverter.SetSourceEncoding(0, False);
+      end;
       fcConverter.FileName := psInputFileName;
       fcConverter.InputCode := lsSourceCode;
       fcConverter.GuiMessages := GuiMessages;

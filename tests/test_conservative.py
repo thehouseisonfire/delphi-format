@@ -40,9 +40,9 @@ class ConservativeFormattingTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
         return result
 
-    def check_fixture(self, name, encoding="utf-8", newline="\n", bom=b"", *, config=CONFIG):
+    def check_fixture(self, name, encoding="utf-8", newline="\n", bom=b"", *, config=CONFIG, preamble=""):
         source, expected = (
-            bom + fixture(name, kind).replace("\n", newline).encode(encoding)
+            bom + (preamble + fixture(name, kind)).replace("\n", newline).encode(encoding)
             for kind in ("input", "expected")
         )
         self.source.write_bytes(source)
@@ -92,6 +92,68 @@ class ConservativeFormattingTests(unittest.TestCase):
                 source = f"program Demo; type TDemo = {text}; begin end.\n".encode()
                 self.source.write_bytes(source)
                 self.run_formatter("-inplace", success=False)
+                self.assertEqual(self.source.read_bytes(), source)
+
+    def test_accented_identifiers_preserve_raw_bytes_and_case(self):
+        cases = (
+            ("cp1252", b"", ""),
+            ("utf-8", codecs.BOM_UTF8, ""),
+            ("utf-8", b"", "{$CODEPAGE UTF8}\n"),
+            ("utf-8", b"", "(*$CODEPAGE 65001*)\n"),
+        )
+        for encoding, bom, preamble in cases:
+            with self.subTest(encoding=encoding, bom=bom, preamble=preamble):
+                self.check_fixture("accented_identifiers", encoding, "\r\n", bom, preamble=preamble)
+
+    def test_utf8_identifier_character_categories(self):
+        source = codecs.BOM_UTF8 + "program Demo;\nvar Άλφα٢, e\u0301: Integer;\nbegin\n  Άλφα٢:=e\u0301;\nend.\n".encode()
+        expected = source.replace(b":=", b" := ")
+        self.source.write_bytes(source)
+        self.run_formatter("-inplace")
+        self.assertEqual(self.source.read_bytes(), expected)
+        self.run_formatter("-inplace")
+        self.assertEqual(self.source.read_bytes(), expected)
+
+    def test_nonletters_do_not_become_identifier_characters(self):
+        cases = (
+            ("cp1252", b"", "X€"),
+            ("cp1252", b"", "X\u00a0"),
+            ("cp1252", b"", "X²"),
+            ("utf-8", codecs.BOM_UTF8, "X—"),
+            ("utf-8", codecs.BOM_UTF8, "X×"),
+            ("utf-8", codecs.BOM_UTF8, "X\u2003"),
+            ("utf-8", codecs.BOM_UTF8, "٢X"),
+        )
+        for encoding, bom, text in cases:
+            with self.subTest(text=text):
+                source = bom + f"program Demo; var {text}: Integer; begin end.\n".encode(encoding)
+                self.source.write_bytes(source)
+                self.run_formatter("-inplace", success=False)
+                self.assertEqual(self.source.read_bytes(), source)
+
+    def test_code_page_is_explicit_and_ambiguous_declarations_fail(self):
+        config = self.work / "unknown-code-page.cfg"
+        config.write_text(CONFIG.read_text().replace("<BomlessCodePage>1252</BomlessCodePage>", ""))
+        fixture_bytes = fixture("accented_identifiers", "input").encode("cp1252")
+        self.source.write_bytes(fixture_bytes)
+        self.run_formatter("-inplace", config=config, success=False)
+        self.assertEqual(self.source.read_bytes(), fixture_bytes)
+        self.check_fixture("accented_identifiers", "cp1252", config=config, preamble="{$CODEPAGE 1252}\n")
+
+        cases = (
+            (b"{$CODEPAGE 1251}\n" + fixture_bytes, b"Unsupported source code page"),
+            (b"{$CODEPAGE UTF8}\n" + fixture_bytes, b"Invalid UTF-8"),
+            (b"{$IFDEF Unknown}{$CODEPAGE UTF8}{$ENDIF}\n" + fixture_bytes, b"Conditional source code page"),
+            (b"(*$IF(Defined(Unknown))*)(*$CODEPAGE UTF8*)(*$IFEND*)\n" + fixture_bytes,
+             b"Conditional source code page"),
+            (fixture_bytes + b"{$CODEPAGE UTF8}\n", b"late source code page"),
+            (b"{$CODEPAGE UTF8}{$CODEPAGE 1252}\n" + fixture_bytes, b"Conflicting"),
+        )
+        for source, reason in cases:
+            with self.subTest(reason=reason):
+                self.source.write_bytes(source)
+                result = self.run_formatter("-inplace", success=False)
+                self.assertIn(reason, result.stdout + result.stderr)
                 self.assertEqual(self.source.read_bytes(), source)
 
     def test_assignment_alignment_and_if_else_chain(self):
@@ -243,6 +305,9 @@ class ConservativeFormattingTests(unittest.TestCase):
             "UTF-16": codecs.BOM_UTF16_LE + "program Demo; begin end.".encode("utf-16-le"),
             "UTF-32": codecs.BOM_UTF32_BE + "program Demo; begin end.".encode("utf-32-be"),
             "invalid UTF-8 BOM": codecs.BOM_UTF8 + b"program Demo; begin X:='\xe7'; end.",
+            "overlong UTF-8": codecs.BOM_UTF8 + b"program Demo; begin end.{\xc0\x80}",
+            "UTF-8 surrogate": codecs.BOM_UTF8 + b"program Demo; begin end.{\xed\xa0\x80}",
+            "out-of-range UTF-8": codecs.BOM_UTF8 + b"program Demo; begin end.{\xf4\x90\x80\x80}",
             "embedded NUL": b"program Demo; begin end.\0truncated",
             "mixed EOL": b"program Demo;\r\nbegin\nend.\r\n",
             "lone CR": b"program Demo;\rbegin\rend.\r",
