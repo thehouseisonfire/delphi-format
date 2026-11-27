@@ -1,234 +1,88 @@
-# Pascal Code Formatter (Quadroid JCF Fork)
+# Pascal Code Formatter
 
-My hard fork of [JEDI Code Formatter CLI](https://github.com/git-bee/jcf-cli) from [Bee Jay](https://github.com/git-bee), which itself is a fork of Lazarus JCF, that I slightly improved with better indentation and much needed support for modern Delphi variable declarations. It was really hard to get around in its ancient, complex, and almost completely undocumented code. Still, I managed to implement what I wanted. It’s just hardly can be extended or improved any further given how tricky input source code can be and how difficult it is to target individual edge cases in the AST without breaking something else somewhere. In the future it would be better to switch to a formatter that doesn’t require deep parsing of the source.
+A JEDI Code Formatter (JCF) command-line fork for Delphi and Free Pascal. It builds on Quadroid’s formatter and Bee Jay’s JCF CLI, which originated in the Lazarus port of Anthony Steele’s JCF. See the upstream projects and [license](LICENSE.md). [Quadroid JCF](https://github.com/quadroid/jcf-pascal-format) · [Bee Jay’s CLI](https://github.com/git-bee/jcf-cli)
 
-(The updated VSCode [extension](https://github.com/quadroid/vscode-pascal-formatter "Modified extension") that works with this version is also available, [pull request](https://github.com/alefragnani/vscode-pascal-formatter/pull/52 "Upvote").)
+## Conservative formatting
 
-Changes include:
+The conservative profile focuses on changes that are easy to review in an existing codebase. It corrects indentation and spacing while keeping line breaks, identifier spelling, and source bytes that carry meaning. It can retain intentional multiline indentation and simple column alignment without reflowing statements. It leaves uses order, block delimiters, and optional semicolons alone. It inserts a missing separator after ordinary `//` comments and a missing space before inline comments.
 
-  * Support for Delphi inline variable declarations:
-
-    ```pascal
-    var I: Integer := 10;
-    ```
-
-    With type inference:
-
-    ```pascal
-    var I := 42;
-    ```
-
-    Inside `for` statement:
-
-    ```pascal
-    for var I := Low (myArray) to High (myArray) do
-    ```
-
-    Source files with inline variables no longer cause formatter to fail.
-
-  * New option `IndentCaseLabels` to control indentation of `case` label statements independently from the whole `case` block. E.g., with `IndentCaseLabels` set to `True` (default):
-
-    ```pascal
-    case i of
-      1..9:
-        for i := 1 to i do write(i, ',');
-      10: begin
-        writeln;
-        writeln;
-      end;
-      else
-        myProcedure;
-    end;
-    ```
-
-    With `IndentCaseLabels` set to `False`:
-
-    ```pascal
-    case i of
-    1..9:
-      for i := 1 to i do write(i, ',');
-    10: begin
-      writeln;
-      writeln;
-    end;
-    else
-      myProcedure;
-    end;
-    ```
-
-  * New option `IndentMethodParams`, so it’s possible to write method parameters like this (`IndentMethodParams` set to `False`):
-
-    ```pascal
-    function myFunction(aParam: string
-    ; aParam2: real): boolean;
-    ```
-
-    And avoid second line being indented. Otherwise (set to `True`):
-
-    ```pascal
-    function myFunction(aParam: string
-      ; aParam2: real): boolean;
-    ```
-
-  * New option `IndentInterfaceGuid` to prevent interface GUID from being indented. Set to `True`:
-
-    ```pascal
-    IFace = interface
-      ['{5E3C2BCA-56C8-46DE-959F-338AF5F69C1A}']
-      procedure proc;
-    end;
-    ```
-
-    Set to `False`:
-
-    ```pascal
-    IFace = interface
-    ['{5E3C2BCA-56C8-46DE-959F-338AF5F69C1A}']
-      procedure proc;
-    end;
-    ```
-
-  * Formatter now correctly processes line endings inside comments and also avoids formatting control statements with comments in-between them.
-
-  * The formatter source code has been processed through the formatter itself to validate correct function “in the wild”.
-
-Unless I forgot something, all my changes are “tagged” with `// fix:` comments.
-
-Binaries are [available](https://github.com/quadroid/jcf-pascal-format/releases "Download"). The 64-bit Windows build is from FPC. The 32-bit Windows version is built with Delphi. Other operating systems should build with little to no changes.
-
-How to test:
+The existing [legacy profile](pascal-format.cfg) and [upstream alternate profile](pascal-format.new.cfg) retain their settings. Select the [conservative profile](pascal-format.conservative.cfg) explicitly. See the [configuration reference](docs/configuration.md) for XML options, defaults, and precedence.
 
 ```sh
-pascal-format -config=pascal-format.new.cfg -out test.fmt.pas test.pas
-```
+# Preview a single file and leave its input untouched
+./pascal-format -config=pascal-format.conservative.cfg -out Preview.pas MyUnit.pas
 
-*TODO:* with GUI now removed, debugging parsed AST is impossible, unless doing it by trial and error. The AST view needs to be rewritten to output in textual form, or, better yet, simply remade in LCL (but without Delphi support). Should be fairly simple to do given it’s basically just a tree view on an empty form.
-
-So here it is in case if someone else wants to waste their time and continue trying to make this thing smarter.
-
-Original description follows.
-
-# Jedi Code Formatter CLI
-
-I (Bee Jay) took [Jedi Code Formatter](http://jedicodeformat.sourceforge.net/) (JCF) from [Lazarus IDE repository](https://github.com/graemeg/lazarus/tree/upstream/components/jcf2) and made it as CLI (command line interface) version by removing all the GUI (graphical user interface) parts from the original GUI version. The CLI version can be used as Pascal code formatter in [Visual Studio Code](https://code.visualstudio.com/), or as backend engine of an online [Pascal code beautifier](https://pak.lebah.web.id/jcf).
-
-Original: a copy (sometimes modified) of r823 jcf2 svn tree: https://jedicodeformat.svn.sourceforge.net/svnroot/jedicodeformat/trunk/CodeFormat/Jcf2
-
-Original author: Anthony Steele.
-
-Original license: MPL 1.1.
-
-## How To Build Using Lazarus
-
-1. You must have [Lazarus IDE](http://lazarus-ide.org) already installed on your system.
-2. Clone or download this `jcf-pascal-format` GitHub repo into your own folder.
-3. Start your Lazarus IDE and open `pascal_format.lpi` project within `jcf-pascal-format/App` folder.
-4. Build it via Lazarus' **Run** → **Build** menu.
-5. Wait while Lazarus is building the JCF project.
-6. Take the executable `pascal-format` file from `jcf-pascal-format` folder along with the `pascal-format.cfg` configuration file.
-7. Just to make sure, test it from Terminal using `./pascal-format -?` command. It should show the usage manual.
-
-## How To Build Using VS Code
-
-1. You must have both [Free Pascal](http://freepascal.org) compiler and [VS Code](https://code.visualstudio.com) already installed on your system.
-2. Clone or download this `jcf-pascal-format` GitHub repo into your own folder.
-3. Start your VS Code and open `pascal_format.lpi` project within `jcf-pascal-format/App` folder.
-4. Build it via VS Code's **Tasks** → **Run Task...** → **pascal-format: Build Release** menu.
-5. Wait while FPC is building the jcf-pascal-format project.
-6. Open `test.pas` file from `jcf-pascal-format` folder.
-7. Test `JCF` program using **Tasks** → **Run Task...** → **pascal-format: Test CLI Program** menu and you should see the result in the `test.pas` file.
-
-## How To Use jcf-pascal-format in VS Code
-
-1. Copy the `pascal-format` **and** `pascal-format.cfg` config files into your Pascal workspace folder.
-2. Create a new VS Code task or open the `tasks.json` if you already have one.
-3. Copy the task example below and paste it into your `tasks.json` file.
-
-  ```json
-  {
-    "label"  : "JCF: Beautify Code",
-    "type"   : "shell",
-    "command": "./pascal-format",
-    "args": [
-      "${file}",
-      "-clarify",
-      "-inplace",
-      "-config=pascal-format.xml"
-    ],
-    "presentation": {
-      "reveal": "never"
-    },
-    "problemMatcher": []
-  },
-```
-4. It's a task to beautify Pascal code.
-5. If you need a task to obfuscate code, simply make another task using the code above, but then change `-clarify` arg into `-obfuscate`.
-6. Save your `tasks.json`. Now you should have new pascal-format's tasks in your tasks list.
-
-## The Problem With JCF
-
-Although JCF is a good Pascal code formatter, it has one single problem that quite annoying. JCF requires the code must be compilable which means it has to be a complete program and syntactically correct. JCF will fail on code snippets or wrong code. To make it works on code snippet, it must be put between a `begin..end` pair and has a correct `program` header, like this:
-
-```pascal
-program test;
-
-begin
-  // put code snippet here
-end.
-```
-
-## Conservative formatting for legacy Delphi projects
-
-Use the supplied profile with the normal formatter CLI.
-
-```sh
-./pascal-format -config=pascal-format.conservative.cfg -backup MyUnit.pas
-```
-
-The preservation switches default to `False`. To adapt an existing configuration, add the applicable options to its sections.
-
-| Section | Setting | Behavior when enabled |
-| --- | --- | --- |
-| `File` | `PreserveFileFormat` | Writes original source bytes without transcoding, preserves BOM status, and preserves the input line endings. Mixed endings require `PreserveLineBreaks`. |
-| `File` | `BomlessCodePage` | Selects the encoding used to recognize identifiers in BOM-less files with `PreserveFileFormat`. Use `1252` for Windows-1252 or `65001` for UTF-8. The default `0` leaves the encoding unspecified. The conservative profile selects `1252`. |
-| `Indent` | `PreserveContinuationIndent` | Moves continuation lines with their enclosing code. Existing token-column alignments also follow spacing changes on the anchor line. |
-| `Returns` | `PreserveLineBreaks` | Keeps existing line breaks and blank lines in the clarify layout passes, including the final newline if present. |
-| `Align` | `PreserveAssignmentAlignment` | Keeps existing groups of assignment operators, declaration colons, and constant declaration equals signs that share a column. Ordinary spacing still follows the spacing settings. |
-| `Comments` | `PreserveCommentText` | Keeps empty comments, tabs inside comments, and the original line endings inside multiline comments. |
-| `Comments` | `SpaceAfterDoubleSlash` | Adds a space after `//` in ordinary comments with a missing separator. Existing whitespace, empty comments, separators, documentation markers, and formatter controls keep their original text. |
-| `Comments` | `SpaceBeforeInlineComment` | Adds a space when an inline comment touches the preceding code token. Existing spaces and tabs retain their alignment. |
-
-`PreserveLineBreaks` skips clarify line breaking and source transformations, including uses sorting and adding or removing `begin`/`end` blocks. `PreserveFileFormat` takes precedence over `ReturnChars`, and `PreserveAssignmentAlignment` takes precedence over `AlignAssign`, `AlignVars`, `AlignFields`, and `AlignConst`. The supplied profile enables `SpaceAfterDoubleSlash` as an explicit exception to comment text preservation.
-
-The profile disables capitalization and conditional preprocessing. With capitalization disabled, built-in types keep their original spelling, including `String` and `string`.
-
-A UTF-8 BOM takes precedence over `BomlessCodePage`. An unconditional `{$CODEPAGE UTF8}` or `{$CODEPAGE 1252}` directive can select the encoding in a BOM-less file before its first non-ASCII identifier. Conflicting declarations and malformed UTF-8 fail before writing. Conditional declarations are never used to choose an encoding. Files with a UTF-16 or UTF-32 BOM or an embedded NUL also fail before writing.
-
-With both file format and line-break preservation enabled, CRLF, LF, and bare CR retain their exact sequence, including inside multiline comments. Formatting fails before writing if it changes that sequence. Profiles that allow line insertion or removal still reject mixed and bare-CR endings when file format preservation is enabled.
-
-### Format a directory tree
-
-```sh
+# Format a directory tree, keeping a backup of each changed file
 ./pascal-format -config=pascal-format.conservative.cfg -r -backup path/to/sources
 ```
 
-The formatter reports each failed file and continues through the tree. Failed files retain their original bytes, and any failure makes the command exit nonzero. The final summary counts files with formatting changes, unchanged files, skipped entries, and failed files. Batch traversal skips unsupported extensions, hidden or system entries, symbolic links, special files, and the formatter's `.bak` and `.fmt` output names.
+## Encoding and line endings
 
-### Build and run the regression tests on Linux
+The conservative profile writes the original encoding and BOM status. It handles a UTF-8 BOM explicitly and interprets BOM-less identifiers as Windows-1252 by default under this profile. Use `File.BomlessCodePage=65001` for known BOM-less UTF-8 sources. An unconditional supported `{$CODEPAGE ...}` directive can select UTF-8 or Windows-1252 before non-ASCII code is read. A BOM takes precedence. JCF does no encoding detection on unmarked files.
+
+With `PreserveFileFormat` and `PreserveLineBreaks` enabled in clarify mode, JCF retains the exact sequence of CRLF, LF, and bare CR, even inside multiline comments. CRLF counts as one line ending. LF followed by CR counts as two. The presence or absence of a final newline is preserved. If formatting changes the sequence, JCF fails before replacing the source.
+
+The preservation path rejects UTF-16 and UTF-32 BOMs, embedded NUL bytes, and malformed UTF-8 in input identified as UTF-8. It also rejects unsupported or conflicting code-page declarations when interpreting BOM-less source. With `PreserveFileFormat` enabled in modes that can change the line layout, input must use a single LF or CRLF convention. Legacy file I/O with `PreserveFileFormat=False` uses upstream encoding behavior, which can add a UTF-8 BOM to BOM-less input.
+
+## Batch processing and failures
+
+| Flag | Behavior |
+| --- | --- |
+| `-f` | Process a single file. This is the default input mode. |
+| `-d` | Process eligible files in one directory. |
+| `-r` | Process eligible files recursively. |
+| `-out` | Write a separate output file, normally `Unit.fmt.pas` beside `Unit.pas`. For a single file, pass the destination immediately after `-out` and the source separately. |
+| `-backup` | Replace changed files and save their original bytes as `Unit.bak.pas`. An earlier backup at that path can be replaced. |
+| `-inplace` | Replace changed files without a backup. This is the default output mode. |
+
+Batch scanning skips unlisted extensions, hidden or system entries, symbolic links or reparse points encountered during scanning, special files, and files with a `.bak` or `.fmt` suffix before the source extension. The default batch extensions are `pas`, `pp`, and `dpr`. A profile can override them with `Clarify.FileExtensions`.
+
+The CLI reports file failures and continues processing subsequent files. It stages output beside its destination and replaces the destination only after writing the staged file. Parsing or writing failures leave the affected source intact. Unchanged source files are left untouched in in-place and backup modes. Replacements happen per file, so successful writes remain in place if a later file fails.
+
+The summary reports formatted, unchanged, skipped, and failed entries. Detected directory errors are reported separately. The CLI returns `0` for success and `7` for conversion or directory failures. Config and invocation errors can return other nonzero codes. Run `pascal-format -?` for the command-line reference.
+
+## Known limitations
+
+JCF parses complete Pascal source files before it formats them. It can reject valid compiler or dialect syntax. Formatting controls such as `//jcf:format=off` and `//jcf:format=on` govern formatting passes and still require the input to parse.
+
+Conditional preprocessing is off in the conservative profile. The parser sees both sides of a conditional and may fail when alternatives cannot be parsed together, such as mutually exclusive method bodies. The inherited optional preprocessor evaluates a subset of directives using its own symbols and options. It does not reproduce the compiler’s build environment. Keep it off for general batch use and use an explicit profile for a known target when preprocessing is necessary.
+
+The [validation report](docs/validation.md) records the final 2,210-entry corpus run and classifies the 50 remaining failures.
+
+## Build, install, and test
+
+The verified Linux build uses Free Pascal 3.2.2 for x86-64 with the FCL units, Bash, and the vendored Lazarus utilities. The regression suite uses Python 3 and the standard library.
 
 ```sh
 bash build.sh
+./pascal-format '-?'
 python3 -B -m unittest discover -s tests -v
 ```
 
-The build script compiles into a fresh unit directory so stale FPC units cannot override the project sources.
+The release build uses a fresh unit directory to avoid stale FPC units. For a runtime-checked debug build, run the following from the repository root.
 
-## Demo
+```sh
+debug_dir=$(mktemp -d)
+(
+  cd App
+  fpc pascal_format.dpr -Px86_64 -Mobjfpc -Sachi -O- -g -gl -gw3 \
+    -Cr -Co -Ci -Ct -B -Fi../Include -Fu../lazutils \
+    -FU"$debug_dir" -FE"$debug_dir" -opascal-format-debug
+)
+JCF_EXECUTABLE="$debug_dir/pascal-format-debug" python3 -B -m unittest discover -s tests -v
+```
 
-Here's JCF CLI in action within VS Code (with [OmniPascal](http://www.omnipascal.com/)):
+For a user-local Linux install, place the executable on your `PATH` and pass the installed config explicitly.
 
-![](pascal_format_vscode.gif)
+```sh
+install -d "$HOME/.local/bin" "$HOME/.config/pascal-format"
+install -m 755 pascal-format "$HOME/.local/bin/pascal-format"
+install -m 644 pascal-format.cfg pascal-format.conservative.cfg "$HOME/.config/pascal-format/"
+pascal-format -config="$HOME/.config/pascal-format/pascal-format.conservative.cfg" -out MyUnit.pas
+```
 
-> **Note:** If you're also interested in my other tasks shown in the demo, see my gist about it [here](https://gist.github.com/pakLebah/dab98067e9a388a3a8d2f5c0b44a7d3f).
+For the plain `pascal-format` invocation, the default configuration is `pascal-format.cfg` alongside the executable. On Windows or when building through Lazarus, open [the Lazarus project](App/pascal_format.lpi), build the release target, and copy the resulting executable and chosen profile to your installation. Point editor integrations at that executable and profile. The corpus validation was run on Linux. Delphi 10.2 Tokyo was used to check representative source syntax.
 
-Hope it's gonna be useful to other Pascal fellows out there. Have fun! 😊
+## Editor integration
+
+Pass the executable path, `-config=<path>`, and the current file to an editor task. Use `-backup` while evaluating the formatter on a project. Quadroid’s upstream extension and demo show a VS Code integration. [VS Code extension](https://github.com/quadroid/vscode-pascal-formatter) · [Demo](pascal_format_vscode.gif)
