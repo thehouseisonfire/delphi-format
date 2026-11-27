@@ -5451,7 +5451,9 @@ begin
   begin
     lcNext := fcTokenList.SolidToken(2);
     if lcNext <> nil then
-      Result := (lcNext.TokenType in [ttOpenBracket, ttColon]);
+      Result := (lcNext.TokenType in [ttOpenBracket, ttColon]) or
+        ((lc.TokenType = ttProcedure) and
+         (lcNext.TokenType in ([ttBegin, ttAsm] + Declarations + ProcedureWords)));
   end;
 end;
 

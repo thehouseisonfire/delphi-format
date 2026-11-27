@@ -60,6 +60,18 @@ class ConservativeFormattingTests(unittest.TestCase):
     def test_continuations(self):
         self.check_fixture("continuations")
 
+    def test_parameterless_anonymous_procedures(self):
+        self.check_fixture("anonymous_procedures")
+
+    def test_invalid_parameterless_anonymous_procedures(self):
+        for expression in ("procedure Named begin end", "function begin end", "procedure var V: Integer"):
+            with self.subTest(expression=expression):
+                source = f"program Demo; begin Run({expression}); end.\n".encode()
+                self.source.write_bytes(source)
+                result = self.run_formatter("-inplace", success=False)
+                self.assertNotIn(b"AccessViolation", result.stdout + result.stderr)
+                self.assertEqual(self.source.read_bytes(), source)
+
     def test_assignment_alignment_and_if_else_chain(self):
         self.check_fixture("layout")
 
