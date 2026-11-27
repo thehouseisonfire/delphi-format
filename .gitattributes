@@ -1,0 +1,4 @@
+pascal-format.conservative.cfg text eol=lf
+distribution/jformat.cmd text eol=crlf
+App/pascal_format.dpr whitespace=cr-at-eol
+distribution/licenses-*/* -whitespace

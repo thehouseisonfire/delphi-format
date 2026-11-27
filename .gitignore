@@ -13,3 +13,5 @@ debug/
 *.o
 pascal-format
 
+
+!distribution/jformat.cmd

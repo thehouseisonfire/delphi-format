@@ -1,0 +1,7 @@
+# Licenças, créditos e código-fonte
+
+- O Jedi Code Formatter (JCF) foi criado por Anthony Steele e recebeu contribuições de outros autores. Este fork deriva do porte para Lazarus, do JCF CLI de Bee Jay e do trabalho de Quadroid. A distribuição usa a MPL 1.1 para o código original. As partes sob MIT mantêm os avisos de Bee Jay e Quadroid. Consulte [LICENSE.md](LICENSE.md) e os cabeçalhos dos arquivos-fonte. [JCF original](https://jedicodeformat.sourceforge.net/) · [JCF CLI](https://github.com/git-bee/jcf-cli) · [Quadroid](https://github.com/quadroid/jcf-pascal-format)
+- As unidades LazUtils são do Lazarus Development Team e de seus respectivos autores. Os textos da LGPL com exceção de ligação e os avisos da FreeType Project License e GPL que acompanham o código estão em [licenses-lazutils](licenses-lazutils). [Lazarus](https://gitlab.com/freepascal.org/lazarus/lazarus)
+- A RTL e as bibliotecas do Free Pascal são do Free Pascal Development Team e de seus respectivos autores. Consulte a LGPL e a exceção de ligação em [licenses-fpc](licenses-fpc). [Código-fonte do FPC 3.2.2](https://gitlab.com/freepascal.org/fpc/source/-/tree/release_3_2_2)
+
+O código-fonte correspondente do JCF, incluindo as unidades LazUtils incorporadas e os scripts de compilação, está disponível no arquivo **Source code** da mesma versão na página de Releases. Os avisos individuais permanecem nos arquivos-fonte. [Releases do fork](https://github.com/thehouseisonfire/delphi-format/releases)

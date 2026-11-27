@@ -2,6 +2,10 @@
 
 A JEDI Code Formatter (JCF) command-line fork for Delphi and Free Pascal. It builds on Quadroid’s formatter and Bee Jay’s JCF CLI, which originated in the Lazarus port of Anthony Steele’s JCF. See the upstream projects and [license](LICENSE.md). [Quadroid JCF](https://github.com/quadroid/jcf-pascal-format) · [Bee Jay’s CLI](https://github.com/git-bee/jcf-cli)
 
+## Distribuição para a equipe
+
+Consulte o [guia em português](docs/distribuicao.md) para instalar, atualizar e usar os pacotes Windows x64 e Linux x64, incluindo a integração com Delphi 10.2 Tokyo e o fluxo de locks do SVN. A [preparação da release](docs/release.md) registra a validação, a tag e o workflow.
+
 ## Conservative formatting
 
 The conservative profile focuses on changes that are easy to review in an existing codebase. It corrects indentation and spacing while keeping line breaks, identifier spelling, and source bytes that carry meaning. It can retain intentional multiline indentation and simple column alignment without reflowing statements. It leaves uses order, block delimiters, and optional semicolons alone. It inserts a missing separator after ordinary `//` comments and a missing space before inline comments.
@@ -83,7 +87,7 @@ install -m 644 pascal-format.cfg pascal-format.conservative.cfg "$HOME/.config/p
 pascal-format -config="$HOME/.config/pascal-format/pascal-format.conservative.cfg" -out MyUnit.pas
 ```
 
-For the plain `pascal-format` invocation, the default configuration is `pascal-format.cfg` alongside the executable. On Windows or when building through Lazarus, open [the Lazarus project](App/pascal_format.lpi), build the release target, and copy the resulting executable and chosen profile to your installation. Point editor integrations at that executable and profile. The corpus validation was run on Linux. Delphi 10.2 Tokyo was used to check representative source syntax.
+For the plain `pascal-format` invocation, the default configuration is `pascal-format.cfg` alongside the executable. The Windows x64 release build uses Free Pascal 3.2.2 with the Win64 target installed. Run `powershell -File distribution/build-windows.ps1` with `fpc.exe` on PATH, or supply the compiler path through `-Compiler`. Point editor integrations at that executable and profile. The corpus validation was run on Linux. Delphi 10.2 Tokyo was used to check representative source syntax.
 
 ## Editor integration
 

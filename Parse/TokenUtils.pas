@@ -537,11 +537,11 @@ begin
   if (pcToken.CommentStyle = eDoubleSlash) then
     exit;
 
-  // otherwise, if it contains a return it's not single line 
-  if (Pos(NativeLineBreak, pcToken.SourceCode) <= 0) then
-    exit;
-
-  Result := True;
+  // Match the reference Linux classification when retaining original line endings.
+  if FormatSettings.Returns.PreserveLineBreaks then
+    Result := Pos(NativeLineFeed, pcToken.SourceCode) > 0
+  else
+    Result := Pos(NativeLineBreak, pcToken.SourceCode) > 0;
 end;
 
 function IsSingleLineComment(const pcToken: TSourceToken): boolean;

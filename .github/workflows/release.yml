@@ -1,0 +1,148 @@
+name: JCF release packages
+
+on:
+  push:
+    tags: ['jcf-v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version (MAJOR.MINOR.PATCH)
+        default: '1.0.0'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            platform: linux
+            binary: pascal-format
+            extension: tar.gz
+          - os: windows-2022
+            platform: windows
+            binary: pascal-format.exe
+            extension: zip
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Select version
+        env:
+          DISPATCH_VERSION: ${{ inputs.version }}
+        run: |
+          version=$DISPATCH_VERSION
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then version=${GITHUB_REF_NAME#jcf-v}; fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          printf 'VERSION=%s\n' "$version" >> "$GITHUB_ENV"
+
+      - name: Build Linux x64
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fp-compiler-3.2.2 fp-units-fcl-3.2.2
+          bash build.sh
+          file pascal-format
+          ldd pascal-format
+
+      - name: Build Windows x64
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'fpc-setup.exe'
+          $url = 'https://downloads.freepascal.org/fpc/dist/3.2.2/i386-win32/fpc-3.2.2.win32.and.win64.exe'
+          curl.exe --fail --location --retry 3 --output $setup $url
+          if ($LASTEXITCODE -ne 0) { throw 'FPC download failed' }
+          $expected = '8c255390544b051388b577eb61c6191a04883264afe0e3369b3600a56daf7bde'
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ine $expected) {
+              throw 'FPC installer checksum mismatch'
+          }
+          $fpc = 'C:\jcf-fpc-3.2.2'
+          $process = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=$fpc" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "FPC setup exited with $($process.ExitCode)" }
+          & .\distribution\build-windows.ps1 -Compiler "$fpc\bin\i386-win32\fpc.exe"
+
+      - name: Run regression suite
+        env:
+          JCF_EXECUTABLE: ${{ matrix.binary }}
+        run: python -B -m unittest discover -s tests -v
+
+      - name: Package and verify
+        run: |
+          python distribution/package.py "$VERSION" artifacts
+          python distribution/check-package.py "artifacts/jcf-$VERSION-${{ matrix.platform }}-x64.${{ matrix.extension }}" formatted
+
+      - name: Verify per-user install and uninstall
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          & .\distribution\check-install.ps1 "artifacts\jcf-$env:VERSION-windows-x64.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jcf-${{ matrix.platform }}-x64
+          path: artifacts/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatted-${{ matrix.platform }}
+          path: formatted/*
+          if-no-files-found: error
+
+  compare:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: formatted-*
+          path: formatted
+      - run: diff --recursive --brief formatted/formatted-linux formatted/formatted-windows
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jcf-*-x64
+          path: artifacts
+          merge-multiple: true
+      - name: Hash both verified packages
+        working-directory: artifacts
+        run: sha256sum jcf-*-x64.* > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-release-packages
+          path: artifacts/*
+          if-no-files-found: error
+
+  draft-release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: compare
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-release-packages
+          path: artifacts
+      - name: Create or update draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=$GITHUB_REF_NAME
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
+            [[ "$draft" == true ]]
+            gh release upload "$tag" artifacts/* --clobber
+          else
+            gh release create "$tag" artifacts/* --verify-tag --draft \
+              --title "JCF ${tag#jcf-v}" --generate-notes
+          fi

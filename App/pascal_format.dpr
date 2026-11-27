@@ -31,6 +31,10 @@ See http://www.gnu.org/licenses/gpl.html
 
 {$I JcfGlobal.inc}
 
+{$IFDEF JCF_WINDOWS_RELEASE}
+{$R ../distribution/jcf-windows.rc}
+{$ENDIF}
+
 uses
   SysUtils,
   {$ifdef UNIX}{$ifdef UseCThreads}cthreads,{$endif}{$endif}
