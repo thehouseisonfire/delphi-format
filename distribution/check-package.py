@@ -8,6 +8,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -32,10 +33,18 @@ def check(archive, output, work):
     source = sources / "Minha unit edição.pas"
     preview = sources / "Minha unit edição.fmt.pas"
 
-    def compare(name, initial, expected):
+    tokyo = work / "tokyo.cfg"
+    tree = ElementTree.parse(config)
+    preprocessor = tree.find("PreProcessor")
+    preprocessor.find("Enabled").text = "True"
+    ElementTree.SubElement(preprocessor, "DefinedSymbols").text = "VER320,MSWINDOWS,WIN32"
+    tree.write(tokyo, encoding="utf-8")
+
+    def compare(name, initial, expected, profile=None):
         source.write_bytes(initial)
+        options = [] if profile is None else [f"-config={profile}"]
         # The Tools command reads the saved input and writes a separate preview.
-        run([executable, "-clarify", "-out", "-f", "-y", source], sources)
+        run([executable, *options, "-clarify", "-out", "-f", "-y", source], sources)
         assert source.read_bytes() == initial, name
         actual = preview.read_bytes()
         assert actual == expected, name
@@ -45,10 +54,11 @@ def check(archive, output, work):
         name = path.name.removesuffix(".input.pas")
         before = path.read_text(encoding="utf-8")
         after = (FIXTURES / f"{name}.expected.pas").read_text(encoding="utf-8")
+        profile = tokyo if name in {"conditional_switches", "tokyo_ifopt_states"} else None
         for label, eol in (("lf", "\n"), ("crlf", "\r\n")):
             compare(f"{name}-utf8-{label}",
                     codecs.BOM_UTF8 + before.replace("\n", eol).encode(),
-                    codecs.BOM_UTF8 + after.replace("\n", eol).encode())
+                    codecs.BOM_UTF8 + after.replace("\n", eol).encode(), profile)
         if name in {"encoding", "accented_identifiers", "escaped_identifiers"}:
             compare(f"{name}-cp1252-crlf", before.replace("\n", "\r\n").encode("cp1252"),
                     after.replace("\n", "\r\n").encode("cp1252"))
@@ -57,6 +67,20 @@ def check(archive, output, work):
         text = "program Demo;\r\n{Olá\r comment\n tail}\nbegin\r\n\r  Ação:='Preço';\rend."
         compare(f"mixed-{encoding}", bom + text.encode(encoding),
                 bom + text.replace(":=", " := ").encode(encoding))
+
+    clean = b"program Demo;\r\nbegin\r\n  A := 1;\r\nend.\r\n"
+    drift = clean.replace(b"  A := 1;", b"A:=1;")
+    invalid = b"program Demo;\r\nbegin\r\n  A := ;\r\nend.\r\n"
+    for payload, status in ((clean, 0), (drift, 8), (invalid, 7)):
+        source.write_bytes(payload)
+        source.chmod(stat.S_IREAD)
+        try:
+            before = {path.name: (path.read_bytes(), path.stat().st_mtime_ns) for path in sources.iterdir()}
+            run([executable, "-check", source], sources, status)
+            assert {path.name: (path.read_bytes(), path.stat().st_mtime_ns)
+                    for path in sources.iterdir()} == before
+        finally:
+            source.chmod(stat.S_IREAD | stat.S_IWRITE)
 
     if WINDOWS:
         cmd = Path(os.environ["SystemRoot"]) / "System32" / "cmd.exe"

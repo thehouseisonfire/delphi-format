@@ -1,6 +1,6 @@
 # JCF conservador
 
-Baixe o pacote da sua plataforma na versão indicada pela equipe. Os exemplos usam a versão **1.0.0**. Cada pacote contém o executável, o perfil conservador com o nome **pascal-format.cfg** e as licenças. Use a configuração do pacote para manter o padrão da equipe. Compare o SHA-256 do arquivo baixado com o registrado em **SHA256SUMS.txt**. [GitHub Releases](https://github.com/thehouseisonfire/delphi-format/releases)
+Baixe o pacote da sua plataforma na versão indicada pela equipe. Os exemplos usam a versão **1.1.0**. Cada pacote contém o executável, o perfil conservador com o nome **pascal-format.cfg** e as licenças. Use a configuração do pacote para manter o padrão da equipe. Compare o SHA-256 do arquivo baixado com o registrado em **SHA256SUMS.txt**. [GitHub Releases](https://github.com/thehouseisonfire/delphi-format/releases)
 
 ## Windows x64
 
@@ -24,7 +24,16 @@ jformat.cmd -out ".\Prévia.pas" ".\Fontes da Aplicação\Minha Unit.pas"
 $LASTEXITCODE
 ~~~
 
-`jformat.cmd` grava no próprio arquivo por padrão. `-backup` guarda o original em `Minha Unit.bak.pas` e pode substituir um backup anterior. `-out` grava uma cópia separada. O código `0` indica sucesso e `7` indica falha de conversão ou acesso a arquivos ou diretórios. A CLI também pode retornar outros códigos em caso de falha de configuração ou invocação. Em `cmd.exe`, consulte `%ERRORLEVEL%`. Para calcular o hash do ZIP, use `Get-FileHash -Algorithm SHA256 -LiteralPath .\jcf-1.0.0-windows-x64.zip`.
+`jformat.cmd` grava no próprio arquivo por padrão. `-backup` guarda o original em `Minha Unit.bak.pas` e pode substituir um backup anterior. `-out` grava uma cópia separada. O código `0` indica sucesso e `7` indica falha de conversão ou acesso a arquivos ou diretórios. A CLI também pode retornar outros códigos em caso de falha de configuração ou invocação. Em `cmd.exe`, consulte `%ERRORLEVEL%`. Para calcular o hash do ZIP, use `Get-FileHash -Algorithm SHA256 -LiteralPath .\jcf-1.1.0-windows-x64.zip`.
+
+Para verificar a formatação sem gravar, execute o binário diretamente. Use o perfil que acompanha o executável.
+
+~~~powershell
+& "$env:LOCALAPPDATA\JCF\pascal-format.exe" -check ".\Fontes da Aplicação\Minha Unit.pas"
+$LASTEXITCODE
+~~~
+
+Em `-check`, o código `0` indica arquivo já formatado, `8` indica alterações de formatação e `7` indica falha de processamento. A verificação aceita arquivos somente leitura e mantém o original e os backups intactos.
 
 Para **atualizar**, feche as instâncias do formatador e execute o instalador do ZIP novo. Ele atualiza o executável e o perfil no mesmo caminho. Para **desinstalar**, execute:
 
@@ -36,11 +45,12 @@ O script também aceita `-Uninstall` a partir de um ZIP extraído. Pode ser exec
 
 ## Linux x64
 
-Extraia `jcf-1.0.0-linux-x64.tar.gz` com `tar -xzf`. Mantenha o executável e o perfil na mesma pasta e chame o executável desse diretório ou pelo caminho completo. Uma instalação local pode ficar em `~/.local/opt/jcf`. Substitua os dois arquivos juntos para atualizar e remova a pasta para desinstalar.
+Extraia `jcf-1.1.0-linux-x64.tar.gz` com `tar -xzf`. Mantenha o executável e o perfil na mesma pasta e chame o executável desse diretório ou pelo caminho completo. Uma instalação local pode ficar em `~/.local/opt/jcf`. Substitua os dois arquivos juntos para atualizar e remova a pasta para desinstalar.
 
 ~~~bash
 ./pascal-format -clarify -inplace -y "Fontes da Aplicação/Minha Unit.pas"
 ./pascal-format -clarify -out "Prévia.pas" "Fontes da Aplicação/Minha Unit.pas"
+./pascal-format -check "Fontes da Aplicação/Minha Unit.pas"
 ~~~
 
 Em uma instalação que já usa a função Fish da equipe, substitua juntos `~/.local/bin/jcf` e `~/.config/jcf/conservative.cfg` pelo executável e pelo perfil fornecidos. O pacote Linux é um ELF x86-64. O workflow usa Ubuntu 22.04 para limitar a versão mínima da glibc exigida pelo binário.

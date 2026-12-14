@@ -1,12 +1,41 @@
 # Validation report
 
-## Scope
+The historical results below used an earlier conservative profile and a wider corpus with generated and third-party source. The current validation uses the first-party CashPDV manifest and runs on Linux x64, Windows x64, and Delphi 10.2 Tokyo. The corpus scopes differ.
+
+## Compiler-verified Tokyo IFOPT
+
+The [Tokyo compatibility reference](ifopt-tokyo.md) describes the supported syntax. The [complete compiler matrix](tokyo-ifopt-matrix.tsv) records 258 cases per target, including the original 169 supported cases and nine safe rejections. The extension covers whitespace, suffixes, malformed lists, long forms, and inactive directives.
+
+| Delphi 10.2 Tokyo target | Compiled and ran | Compiler rejected | Exact formatter matches | Safe formatter rejections |
+| --- | ---: | ---: | ---: | ---: |
+| Win32 | 203 | 55 | 192 | 66 |
+| Win64 | 203 | 55 | 192 | 66 |
+
+Linux and native Windows matched on all 258 cases per target in optimized and runtime-checked builds. The 66 expected failures returned 7 in all four CLI modes and preserved source, existing backup, and output bytes. Filesystem notifications detected no staging in 528 rejection runs per host.
+
+## Release-blocker verification
+
+The same first-party r8265 manifest was replayed after exclusive staging, numeric-selector lexing, and conditional-state changes. The default profile formatted 1,445 of 1,721 files, left 259 unchanged, and retained the same 17 failures. All 1,721 first-write, check, and second-write output hashes on Linux and native Windows matched the approved manifest. The second write had zero drift. Every successful output passed the conservative reparse and idempotence gates. An independent byte audit found 79 approved casing edits and exact newline, BOM, and inactive-region bytes. Tokyo Debug and Release each recovered the same 16 conditional files. Selecting the ExpressSkins configuration now reports a processing failure at its active include, whose effects cannot be inferred.
+
+The optimized and runtime-checked builds each passed all 83 applicable tests on Linux x64 and all 82 on native Windows x64, out of 85. The suite includes the concurrent staging regression. Separate stress runs checked up to 1,050 files per run against known outputs and original backup or source hashes after all writers exited. The reviewed Linux binary reproduced staging collisions and successful commands with incorrect destination bytes under the same workload. The fixed builds passed that workload.
+
+The original and formatted numeric and conditional fixtures compiled with the Tokyo Win32 compiler. The full Retaguarda Debug and Release builds matched the r8265 BASE diagnostics. The filesystem metadata contract and observed Linux extended attribute and Windows alternate stream behavior are documented in the README.
+
+## Previous first-party CashPDV validation
+
+The r8265 SVN export was checked against a fixed manifest of 1,721 first-party Pascal files. The conservative profile formatted 1,450, left 254 unchanged, and reported 17 parser failures with their input intact. The second pass had zero drift. Linux x64 and Windows x64 agreed on all 1,721 file hashes. The independent byte lexer found 79 canonical casing changes in 32 files. Comments, strings, directives, token lines, encodings, BOMs, and exact newline sequences were preserved.
+
+Explicit Tokyo Win32 Debug and Release profiles recovered 16 files each and retained their inactive spans byte-for-byte. The only remaining failure was the known missing separator in `uAtualiza.pas`. Separate profiles exercised both legacy `VER185` families, the ExpressSkins guards, and the alternate ISAPI header. These are parser and byte checks for the selected branches.
+
+Delphi 10.2 Tokyo built original and formatted `Retaguarda.dproj` for Debug Win32 and Release Win32. Each build emitted the same 1,027 warnings and 184 hints, with matching file, line, code, and message and zero errors. The original and formatted declaration-group fixture also compiled with Tokyo. The native Windows x64 regression run passed all 69 tests. Linux passed all 68 applicable tests in the optimized and runtime-checked builds. The Windows-only test exercises file sharing and replacement.
+
+## Historical scope
 
 The release formatter was tested on Linux with Free Pascal 3.2.2 against a writable, disposable copy of the Retaguarda Pascal corpus. The corpus includes application files, generated sources, third-party code, and duplicate copies. Counts refer to entries seen by the formatter, including skips. The corpus passes used the conservative profile with conditional preprocessing disabled.
 
 The cumulative code review used the tracked Quadroid upstream revision `4d3a7bf`. The escaped-identifier and bare-`inherited` fixes are in `e1c1c8f` and `df6515d`. The latest validation adds three localized grammar changes to that baseline.
 
-## Corpus results
+## Historical corpus results
 
 | Run | Formatted | Unchanged | Skipped | Failed |
 | --- | ---: | ---: | ---: | ---: |
