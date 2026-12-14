@@ -164,14 +164,12 @@ var
   feReturnCode: TJcfCommandLineReturnCode;
 
   fbCmdLineShowHelp: boolean;
-  fbQuietFail: boolean;
   fbCmdLineObfuscate: boolean;
   fbCmdLineDebug: boolean;
 
-  fbHasSourceMode:     boolean;
   feCmdLineSourceMode: TSourceMode;
 
-  fbHasBackupMode:     boolean;
+  fbHasBackupMode, fbCheck: Boolean;
   feCmdLineBackupMode: TBackupMode;
 
   fbHasNamedConfigFile: boolean;
@@ -198,18 +196,19 @@ procedure ParseCommandLine;
 var
   liLoop: integer;
   lsOpt:  string;
-  mbOutFilePath: boolean;
+  mbOutFilePath, HasObfuscateOption, HasSourceMode: boolean;
 begin
   fbCmdLineShowHelp := (ParamCount = 0);
-  fbQuietFail := False;
   fbCmdLineObfuscate := False;
   fbCmdLineDebug := False;
-  fbHasSourceMode := False;
+  fbCheck := False;
   fbHasBackupMode := False;
   fbYesAll := False;
   fbHasNamedConfigFile := False;
   fsConfigFileName := '';
   mbOutFilePath := False;
+  HasObfuscateOption := False;
+  HasSourceMode := False;
 
   for liLoop := 1 to ParamCount do
   begin
@@ -219,13 +218,19 @@ begin
     if (StrLeft(lsOpt, 1) <> '-') and {$ifndef UNIX} (StrLeft(lsOpt, 1) <> '/') and {$endif}
       (StrLeft(lsOpt, 1) <> '\') and (StrLeft(lsOpt, 1) <> '?') then
     begin
-      // must be a path
-      lsPath := StrTrimQuotes(lsOpt);
       if mbOutFilePath then
       begin
         mbOutFilePath := False;
-        lsPathOut := lsPath;
-        lsPath := '';
+        lsPathOut := StrTrimQuotes(lsOpt);
+      end
+      else if lsPath = '' then
+        lsPath := StrTrimQuotes(lsOpt)
+      else
+      begin
+        WriteLn('Unexpected extra source path ' + StrDoubleQuote(lsOpt));
+        fbCmdLineShowHelp := True;
+        feReturnCode := rcGeneralFailure;
+        Exit;
       end;
       continue;
     end;
@@ -236,9 +241,13 @@ begin
     if lsOpt = '?' then
     begin
       fbCmdLineShowHelp := True;
-      break;
-    end else if AnsiSameText(lsOpt, 'obfuscate') then
-      fbCmdLineObfuscate := True
+    end else if AnsiSameText(lsOpt, 'check') then
+      fbCheck := True
+    else if AnsiSameText(lsOpt, 'obfuscate') then
+    begin
+      HasObfuscateOption := True;
+      fbCmdLineObfuscate := True;
+    end
     else if AnsiSameText(lsOpt, 'clarify') then
       fbCmdLineObfuscate := False
     else if AnsiSameText(lsOpt, 'debug') then
@@ -256,61 +265,93 @@ begin
     begin
       fbHasBackupMode     := True;
       feCmdLineBackupMode := cmInPlaceWithBackup;
-    end else if AnsiSameText(lsOpt, 'f') then
+    end else if SameText(lsOpt, 'f') or SameText(lsOpt, 'd') or SameText(lsOpt, 'r') then
     begin
-      fbHasSourceMode     := True;
-      feCmdLineSourceMode := fmSingleFile;
-    end else if AnsiSameText(lsOpt, 'd') then
-    begin
-      fbHasSourceMode     := True;
-      feCmdLineSourceMode := fmDirectory;
-    end else if AnsiSameText(lsOpt, 'r') then
-    begin
-      fbHasSourceMode     := True;
-      feCmdLineSourceMode := fmDirectoryRecursive;
+      if HasSourceMode then
+      begin
+        WriteLn('Specify only one source mode: -f, -d or -r');
+        fbCmdLineShowHelp := True;
+        feReturnCode := rcGeneralFailure;
+        Exit;
+      end;
+      HasSourceMode := True;
+      lsOpt := LowerCase(lsOpt);
+      case lsOpt[1] of
+        'f': feCmdLineSourceMode := fmSingleFile;
+        'd': feCmdLineSourceMode := fmDirectory;
+        'r': feCmdLineSourceMode := fmDirectoryRecursive;
+      end;
     end else if AnsiSameText(lsOpt, 'y') then
       fbYesAll := True
-    else if StrFind('config', lsOpt) = 1 then
+    else if SameText(Copy(lsOpt, 1, 7), 'config=') and (Length(lsOpt) > 7) then
     begin
       fbHasNamedConfigFile := True;
       fsConfigFileName     := StrAfter('=', lsOpt);
     end else
     begin
-      WriteLn('Unknown option ' + StrDoubleQuote(lsOpt));
-      WriteLn;
+      WriteLn('Unknown or invalid option ' + StrDoubleQuote(lsOpt));
       fbCmdLineShowHelp := True;
-      break;
+      feReturnCode := rcGeneralFailure;
+      Exit;
     end;
   end;
 
-  if (lsPath = '') and not fbCmdLineShowHelp then
+  if fbCheck and (fbHasBackupMode or HasObfuscateOption or fbYesAll) then
+  begin
+    WriteLn('-check cannot be combined with -inplace, -out, -backup, -obfuscate or -y');
+    fbCmdLineShowHelp := True;
+    feReturnCode := rcGeneralFailure;
+    Exit;
+  end;
+
+  if fbCmdLineShowHelp then
+    Exit;
+
+  if (feCmdLineBackupMode = cmSeparateOutput) and (lsPath = '') then
+  begin
+    lsPath := lsPathOut;
+    lsPathOut := '';
+  end;
+
+  if fbCheck then
+    feCmdLineBackupMode := cmCheck;
+
+  if lsPath = '' then
   begin
     WriteLn('No path found');
     WriteLn;
     fbCmdLineShowHelp := True;
-    feReturnCode := rcNoPathFound;
+    if fbCheck then
+      feReturnCode := rcGeneralFailure
+    else
+      feReturnCode := rcNoPathFound;
+    Exit;
   end;
 
-  { read settings from file? }
-  if fbHasNamedConfigFile and (fsConfigFileName <> '') then
-    if FileExists(fsConfigFileName) then
-      FormatSettingsFromFile(fsConfigFileName)
-    else
+  if fbHasNamedConfigFile then
+  begin
+    if not FileExists(fsConfigFileName) then
     begin
       WriteLn('Named config file ' + fsConfigFileName + ' was not found');
-      WriteLn;
-      fbQuietFail := True;
-      feReturnCode := rcConfigFileNotFound;
+      if fbCheck then
+        feReturnCode := rcConvertError
+      else
+        feReturnCode := rcConfigFileNotFound;
+      Exit;
     end;
+    FormatSettingsFromFile(fsConfigFileName, False);
+  end;
 
-  { must have read from registry or file }
-  if (not FormatSettings.HasRead) and (not fbQuietFail) then
+  // CLI settings are never persisted, including after a failed check.
+  FormatSettings.WriteOnExit := False;
+  if not FormatSettings.HasRead then
   begin
     WriteLn('No settings to read');
-    WriteLn;
-    fbQuietFail := True;
-    if feReturnCode = rcSuccess then
+    if fbCheck then
+      feReturnCode := rcConvertError
+    else
       feReturnCode := rcSettingsNotRead;
+    Exit;
   end;
 
   { write to settings }
@@ -335,7 +376,9 @@ begin
     lcConvert.Convert;
 
     if lcConvert.ConvertError then
-      feReturnCode := rcConvertError;
+      feReturnCode := rcConvertError
+    else if fbCheck and lcConvert.HasFormattingDrift then
+      feReturnCode := rcFormattingDrift;
 
   finally
     lcConvert.Free;
@@ -350,19 +393,26 @@ begin
 
   feReturnCode := rcSuccess;
   lcStatus := TStatusMesssageReceiver.Create;
-  ParseCommandLine;
+  try
+    try
+      ParseCommandLine;
+    except
+      on E: Exception do
+      begin
+        WriteLn('Could not read formatter settings: ' + E.Message);
+        if fbCheck then
+          feReturnCode := rcConvertError
+        else
+          feReturnCode := rcSettingsNotRead;
+      end;
+    end;
 
-  { Format setttings will be altered by the command line.
-    Do not persist these changes: do this after parsing the command line. }
-  FormatSettings.WriteOnExit := False;
-
-  if fbQuietFail then
-     // do nothing
-  else if fbCmdLineShowHelp then
-    WriteLn(ABOUT_COMMANDLINE)
-  else
-    ConvertFiles;
-
-  FreeAndNil(lcStatus);
+    if fbCmdLineShowHelp then
+      WriteLn(ABOUT_COMMANDLINE)
+    else if feReturnCode = rcSuccess then
+      ConvertFiles;
+  finally
+    FreeAndNil(lcStatus);
+  end;
   HaltOnError(feReturnCode);
 end.

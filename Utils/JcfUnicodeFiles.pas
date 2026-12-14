@@ -1,4 +1,4 @@
-unit JcfUnicodeFiles;
+﻿unit JcfUnicodeFiles;
 
 {(*}
 (*------------------------------------------------------------------------------
@@ -29,7 +29,7 @@ See http://www.gnu.org/licenses/gpl.html
 
 interface
 
-uses SettingsTypes;
+uses Classes, SettingsTypes;
 
 type
   TFileContentType = (eUnknown, e8Bit, eUtf8,
@@ -50,6 +50,14 @@ procedure ReadSourceFile(const psFileName: string; const pbPreserveLineBreaks: B
   out peContentType: TFileContentType; out peReturns: TReturnChars);
 procedure WriteSourceFile(const psFileName, psContents: string;
   const peContentType: TFileContentType);
+procedure DecodeSourceBytes(const Bytes: RawByteString; const pbPreserveLineBreaks: Boolean;
+  out psContents: string; out peContentType: TFileContentType; out peReturns: TReturnChars);
+procedure ReadTextStream(const Stream: TStream; out psContents: string;
+  out peContentType: TFileContentType);
+procedure WriteSourceToStream(const Stream: TStream; const psContents: string;
+  const peContentType: TFileContentType);
+procedure WriteTextToStream(const Stream: TStream; const psContents: string;
+  const peContentType: TFileContentType);
 function SameSourceLineEndings(const psBefore, psAfter: string): Boolean;
 
 
@@ -57,7 +65,7 @@ implementation
 
 uses
   { delphi }
-  Classes, SysUtils, {$IFNDEF FPC}Dialogs, {$ENDIF}JcfStringUtils;
+  SysUtils, {$IFNDEF FPC}Dialogs, {$ENDIF}JcfStringUtils;
 
 const
   // byte order markers (BOM)
@@ -82,7 +90,7 @@ const
 
   //MaxAnsiChar = 127;
 
-function ReadFileHeader(const pcFileStream: TFileStream): TFileContentType;
+function ReadFileHeader(const pcFileStream: TStream): TFileContentType;
 var
   word1: word;
   word2: word;
@@ -146,7 +154,7 @@ begin
   end;
 end;
 
-procedure ReadPastFileHeader(const pcFileStream: TFileStream; const peContentType: TFileContentType);
+procedure ReadPastFileHeader(const pcFileStream: TStream; const peContentType: TFileContentType);
 var
   liOffsetBytes: integer;
 begin
@@ -167,7 +175,7 @@ begin
 end;
 
 { this is one of the few cases where 'AnsiString' must be used }
-function Read8BitFile(const pcFileStream: TFileStream): String;
+function Read8BitFile(const pcFileStream: TStream): String;
 var
   liBytesRemaining: integer;
   lsContents8bit: AnsiString;
@@ -183,7 +191,7 @@ begin
 end;
 
 
-function ReadUtf8File(const pcFileStream: TFileStream): String;
+function ReadUtf8File(const pcFileStream: TStream): String;
 var
   //bomBuf: array[0..2] of Byte;
   liBytesRemaining: integer;
@@ -203,7 +211,7 @@ begin
 end;
 
 
-function Read16BitFile(const pcFileStream: TFileStream; const pbBigEndian: boolean): WideString;
+function Read16BitFile(const pcFileStream: TStream; const pbBigEndian: boolean): WideString;
 var
   liBytesRemaining: integer;
   liLoop: integer;
@@ -240,7 +248,7 @@ begin
   Result := (lo shl 16) + hi;
 end;
 
-function Read32BitFile(const pcFileStream: TFileStream; pbBigEndian: boolean): WideString;
+function Read32BitFile(const pcFileStream: TStream; pbBigEndian: boolean): WideString;
 var
   liBytesRemaining: integer;
   charsRemaining: integer;
@@ -276,40 +284,34 @@ procedure ReadTextFile(const psFileName: string; out psContents: String;
 var
   fs: TFileStream;
 begin
-  psContents    := '';
-  peContentType := eUnknown;
-
-  {open file}
   fs := TFileStream.Create(psFileName, fmOpenRead);
   try
-    peContentType := ReadFileHeader(fs);
-
-    ReadPastFileHeader(fs, peContentType);
-
-    case peContentType of
-      e8Bit:
-        psContents := Read8BitFile(fs);
-
-      eUtf8:
-        psContents := ReadUtf8File(fs);
-
-      eUtf16LittleEndian, eUtf16BigEndian:
-        psContents := {%H-}Read16BitFile(fs, peContentType = eUtf16BigEndian);
-
-      eUtf32LittleEndian, eUtf32BigEndian:
-        psContents := {%H-}Read32BitFile(fs, peContentType = eUtf32BigEndian);
-      else
-        raise Exception.Create('Unknown file content type: ' + IntToStr(Ord(peContentType)));
-
-    end;
+    ReadTextStream(fs, psContents, peContentType);
   finally
-    // close the file
     fs.Free;
   end;
 end;
 
+procedure ReadTextStream(const Stream: TStream; out psContents: string;
+  out peContentType: TFileContentType);
+begin
+  peContentType := ReadFileHeader(Stream);
+  ReadPastFileHeader(Stream, peContentType);
+  case peContentType of
+    e8Bit: psContents := Read8BitFile(Stream);
+    eUtf8: psContents := ReadUtf8File(Stream);
+    eUtf16LittleEndian, eUtf16BigEndian:
+      psContents := {%H-}Read16BitFile(Stream, peContentType = eUtf16BigEndian);
+    eUtf32LittleEndian, eUtf32BigEndian:
+      psContents := {%H-}Read32BitFile(Stream, peContentType = eUtf32BigEndian);
+  else
+    raise Exception.Create('Unknown file content type: ' + IntToStr(Ord(peContentType)));
+  end;
+end;
+
+
 { this is one of the few cases when "AnsiString" must be used }
-procedure Write8BitFile(const pcFileStream: TFileStream; const psContents: String);
+procedure Write8BitFile(const pcFileStream: TStream; const psContents: String);
 var
   Len:    integer;
   lsContents: AnsiString;
@@ -321,7 +323,7 @@ begin
 end;
 
 { this is one of the few cases when "AnsiString" must be used }
-procedure WriteUtf8File(const pcFileStream: TFileStream; const psContents: String);
+procedure WriteUtf8File(const pcFileStream: TStream; const psContents: String);
 var
   Len:    integer;
   lsContents: UTF8String;
@@ -339,7 +341,7 @@ begin
     pcFileStream.WriteBuffer(lsContents[1], Len);
 end;
 
-procedure Write16BitFile(const pcFileStream: TFileStream;
+procedure Write16BitFile(const pcFileStream: TStream;
   const psContents: WideString; const pbBigEndian: boolean);
 var
   Len:    integer;
@@ -373,7 +375,7 @@ begin
   end;
 end;
 
-procedure Write32BitFile(const pcFileStream: TFileStream;
+procedure Write32BitFile(const pcFileStream: TStream;
   const psContents: WideString; const pbBigEndian: boolean);
 var
   Len:    integer;
@@ -419,40 +421,44 @@ end;
 procedure WriteTextFile(const psFileName: string; const psContents: String;
   const peContentType: TFileContentType);
 var
-  fs:     TFileStream;
- begin
-  fs := TFileStream.Create(psFileName, fmCreate);
+  Stream: TFileStream;
+begin
+  Stream := TFileStream.Create(psFileName, fmCreate);
   try
-
-   case peContentType of
-     e8Bit:
-     begin
-       // FIX: always write back as UTF-8
-       {Write8BitFile}WriteUtf8File(fs, psContents);
-     end;
-
-     eUtf8:
-     begin
-       WriteUtf8File(fs, psContents);
-     end;
-
-     eUtf16LittleEndian, eUtf16BigEndian:
-     begin
-       Write16BitFile(fs, psContents{%H-}, peContentType = eUtf16BigEndian);
-     end;
-
-     eUtf32LittleEndian, eUtf32BigEndian:
-     begin
-       Write32BitFile(fs, psContents{%H-}, peContentType = eUtf32BigEndian);
-     end;
-
-     else
-       raise Exception.Create('Unknown file content type: ' + IntToStr(Ord(peContentType)));
-
-   end;
-
+    WriteTextToStream(Stream, psContents, peContentType);
   finally
-    fs.Free;
+    Stream.Free;
+  end;
+end;
+
+procedure WriteTextToStream(const Stream: TStream; const psContents: string;
+  const peContentType: TFileContentType);
+begin
+  case peContentType of
+    e8Bit:
+    begin
+      // FIX: always write back as UTF-8
+      {Write8BitFile}WriteUtf8File(Stream, psContents);
+    end;
+
+    eUtf8:
+    begin
+      WriteUtf8File(Stream, psContents);
+    end;
+
+    eUtf16LittleEndian, eUtf16BigEndian:
+    begin
+      Write16BitFile(Stream, psContents{%H-}, peContentType = eUtf16BigEndian);
+    end;
+
+    eUtf32LittleEndian, eUtf32BigEndian:
+    begin
+      Write32BitFile(Stream, psContents{%H-}, peContentType = eUtf32BigEndian);
+    end;
+
+    else
+      raise Exception.Create('Unknown file content type: ' + IntToStr(Ord(peContentType)));
+
   end;
 end;
 
@@ -460,22 +466,28 @@ procedure ReadSourceFile(const psFileName: string; const pbPreserveLineBreaks: B
   out peContentType: TFileContentType; out peReturns: TReturnChars);
 var
   Stream: TFileStream;
-  Bytes: AnsiString;
-  I, Offset, ByteCount: Integer;
-  LineEnding: TReturnChars;
+  Bytes: RawByteString;
 begin
   Stream := TFileStream.Create(psFileName, fmOpenRead or fmShareDenyWrite);
   try
     if Stream.Size > MaxInt then
       raise Exception.Create('Source file is too large');
-    ByteCount := Stream.Size;
-    SetLength(Bytes, ByteCount);
-    if ByteCount > 0 then
-      Stream.ReadBuffer(Bytes[1], ByteCount);
+    SetLength(Bytes, Stream.Size);
+    if Length(Bytes) > 0 then
+      Stream.ReadBuffer(Bytes[1], Length(Bytes));
   finally
     Stream.Free;
   end;
+  DecodeSourceBytes(Bytes, pbPreserveLineBreaks, psContents, peContentType, peReturns);
+end;
 
+procedure DecodeSourceBytes(const Bytes: RawByteString; const pbPreserveLineBreaks: Boolean;
+  out psContents: string; out peContentType: TFileContentType; out peReturns: TReturnChars);
+var
+  I, Offset, ByteCount: Integer;
+  LineEnding: TReturnChars;
+begin
+  ByteCount := Length(Bytes);
   Offset := 0;
   peContentType := e8Bit;
   if (ByteCount >= 3) and (Ord(Bytes[1]) = $EF) and
@@ -567,11 +579,23 @@ end;
 
 procedure WriteSourceFile(const psFileName, psContents: string;
   const peContentType: TFileContentType);
-const
-  Utf8Bom: array[0..2] of Byte = ($EF, $BB, $BF);
 var
   Stream: TFileStream;
-  {$IFDEF UNICODE}
+begin
+  Stream := TFileStream.Create(psFileName, fmCreate);
+  try
+    WriteSourceToStream(Stream, psContents, peContentType);
+  finally
+    Stream.Free;
+  end;
+end;
+
+procedure WriteSourceToStream(const Stream: TStream; const psContents: string;
+  const peContentType: TFileContentType);
+const
+  Utf8Bom: array[0..2] of Byte = ($EF, $BB, $BF);
+{$IFDEF UNICODE}
+var
   Bytes: AnsiString;
   I: Integer;
   {$ENDIF}
@@ -579,27 +603,22 @@ begin
   if (peContentType = eUtf8) and not IsValidUtf8(psContents) then
     raise Exception.Create('Formatting produced invalid UTF-8');
 
-  Stream := TFileStream.Create(psFileName, fmCreate);
-  try
-    if peContentType = eUtf8 then
-      Stream.WriteBuffer(Utf8Bom, SizeOf(Utf8Bom));
-    {$IFDEF UNICODE}
-    SetLength(Bytes, Length(psContents));
-    for I := 1 to Length(psContents) do
-    begin
-      if Ord(psContents[I]) > 255 then
-        raise Exception.Create('Formatting produced characters outside the source byte range');
-      Bytes[I] := AnsiChar(Ord(psContents[I]));
-    end;
-    if Length(Bytes) > 0 then
-      Stream.WriteBuffer(Bytes[1], Length(Bytes));
-    {$ELSE}
-    if Length(psContents) > 0 then
-      Stream.WriteBuffer(psContents[1], Length(psContents));
-    {$ENDIF}
-  finally
-    Stream.Free;
+  if peContentType = eUtf8 then
+    Stream.WriteBuffer(Utf8Bom, SizeOf(Utf8Bom));
+  {$IFDEF UNICODE}
+  SetLength(Bytes, Length(psContents));
+  for I := 1 to Length(psContents) do
+  begin
+    if Ord(psContents[I]) > 255 then
+      raise Exception.Create('Formatting produced characters outside the source byte range');
+    Bytes[I] := AnsiChar(Ord(psContents[I]));
   end;
+  if Length(Bytes) > 0 then
+    Stream.WriteBuffer(Bytes[1], Length(Bytes));
+  {$ELSE}
+  if Length(psContents) > 0 then
+    Stream.WriteBuffer(psContents[1], Length(psContents));
+  {$ENDIF}
 end;
 
 

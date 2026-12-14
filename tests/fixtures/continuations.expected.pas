@@ -1,8 +1,8 @@
 program Continuations;
 
   function Calculate(AValue: Integer;
-                     AFlag: Boolean;
-                     AText: string): Integer;
+                     AFlag : Boolean;
+                     AText : String): Integer;
   begin
     Result := AValue;
   end;
@@ -30,7 +30,7 @@ begin
     Foo(1);
   Run(
 {$IFDEF ExtraArguments}
-      Optional,
+        Optional,
 {$ENDIF}
       Result
   );

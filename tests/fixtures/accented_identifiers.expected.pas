@@ -16,7 +16,7 @@ var
     Municípios2 := Órgão.Preço;
     Œuvre := Municípios2 * Órgão.FCódigo;
     FCódigo := Œuvre;
-    WriteLn('Ação €: //literal'); // preço
+    WriteLn('Ação €: //literal'); //preço
   end;
 begin
   Órgão.Atualização;

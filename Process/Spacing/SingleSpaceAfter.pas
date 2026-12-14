@@ -96,6 +96,11 @@ begin
   if (pt.TokenType = ttSemiColon) then
   begin
 
+    // The preserve-lines profile can leave several statements on one line.
+    if FormatSettings.Returns.PreserveLineBreaks and
+      not (ptNext.TokenType in [ttSemicolon, ttCloseBracket, ttCloseSquareBracket]) then
+      Exit(True);
+
     { semciolon as a record field seperator in a const record declaration
      has no newline (See ReturnAfter.pas), just a single space }
     if (pt.HasParentNode(nRecordConstant)) then

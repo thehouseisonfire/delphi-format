@@ -37,6 +37,7 @@ uses
   Tokens, ParseTreeNode;
 
 type
+  TParsedWordRole = (pwrUnclassified, pwrGrammar, pwrIdentifier);
 
   TSourceToken = class(TParseTreeNode)
   private
@@ -44,6 +45,7 @@ type
     fsSourceCode: String;
     feTokenType: TTokenType;
     feWordType: TWordType;
+    feParsedWordRole: TParsedWordRole;
     feCommentStyle: TCommentStyle;
 
     fsFileName: string;
@@ -88,6 +90,7 @@ type
 
     property TokenType: TTokenType read feTokenType write feTokenType;
     property WordType: TWordType read feWordType write feWordType;
+    property ParsedWordRole: TParsedWordRole read feParsedWordRole write feParsedWordRole;
 
     property SourceCode: String read fsSourceCode write fsSourceCode;
     property CommentStyle: TCommentStyle read feCommentStyle write feCommentStyle;

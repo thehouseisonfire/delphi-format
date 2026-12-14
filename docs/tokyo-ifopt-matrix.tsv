@@ -1,0 +1,517 @@
+compiler_target	scope	case	initial_settings	compiler_exit	runtime_markers	compiler_diagnostic	expected_exit	linux-optimized	linux-checked	windows-optimized	windows-checked
+win32	original	compiler-defaults-unknown-to-formatter		0	52		7	7	7	7	7
+win32	original	explicit-initial-context	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	compiler-target-symbols	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	5		0	0	0	0	0
+win32	original	flag-A-plus	A+,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-A-minus	A-,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-A	A-,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-A	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-B-plus	A8,B+,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-B-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-B	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-B	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-C-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-C-minus	A8,B-,C-,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-C	A8,B-,C-,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-C	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-D-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-D-minus	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-D	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-D	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-E-plus	A8,B-,C+,D+,E+,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-E-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-E	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-E	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-F-plus	A8,B-,C+,D+,E-,F+,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-F-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-F	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-F	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-G-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-G-minus	A8,B-,C+,D+,E-,F-,G-,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-G	A8,B-,C+,D+,E-,F-,G-,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-G	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-H-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-H-minus	A8,B-,C+,D+,E-,F-,G+,H-,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-H	A8,B-,C+,D+,E-,F-,G+,H-,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-H	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-I-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-I-minus	A8,B-,C+,D+,E-,F-,G+,H+,I-,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-I	A8,B-,C+,D+,E-,F-,G+,H+,I-,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-I	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-J-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J+,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-J-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-J	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-J	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-K-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K+,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-K-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-K	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-K	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-L-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-L-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-L	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-L	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-M-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M+,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-M-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-M	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-M	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-N-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-N-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N-,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-N	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N-,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-N	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-O-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-O-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O-,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-O	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O-,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-O	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-P-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-P-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P-,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-P	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P-,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-P	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-Q-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-Q-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-Q	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-Q	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-R-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-R-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-R	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-R	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-S-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S+,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-S-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-S	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-S	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-T-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T+,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-T-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-T	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-T	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-U-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U+,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-U-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-U	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-U	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-V-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-V-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V-,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-V	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V-,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-V	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-W-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W+,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-W-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-W	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-W	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-X-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	flag-X-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X-,YD,Z1	0	52		0	0	0	0	0
+win32	original	standalone-X	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X-,YD,Z1	0	156		0	0	0	0	0
+win32	original	combined-X	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-Y-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1	0	52		0	0	0	0	0
+win32	original	flag-Y-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	original	standalone-Y	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	156		0	0	0	0	0
+win32	original	combined-Y	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	flag-Z-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z+	0	52		0	0	0	0	0
+win32	original	flag-Z-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z-	0	52		0	0	0	0	0
+win32	original	standalone-Z	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z-	0	156		0	0	0	0	0
+win32	original	combined-Z	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win32	original	long-ALIGN	A-,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-BOOLEVAL	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-ASSERTIONS	A8,B-,C-,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-DEBUGINFO	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-IMPORTEDDATA	A8,B-,C+,D+,E-,F-,G-,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-LONGSTRINGS	A8,B-,C+,D+,E-,F-,G+,H-,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-IOCHECKS	A8,B-,C+,D+,E-,F-,G+,H+,I-,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-LOCALSYMBOLS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-TYPEINFO	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-OPTIMIZATION	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O-,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-OPENSTRINGS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P-,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-OVERFLOWCHECKS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-RANGECHECKS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-STACKCHECKS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-TYPEDADDRESS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-SAFEDIVIDE	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-VARSTRINGCHECKS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V-,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-STACKFRAMES	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-EXTENDEDSYNTAX	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X-,YD,Z1	0	156		0	0	0	0	0
+win32	original	long-REFERENCEINFO	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	156		0	0	0	0	0
+win32	original	long-DEFINITIONINFO	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	156		0	0	0	0	0
+win32	original	numeric-alignment	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	520		0	0	0	0	0
+win32	original	numeric-enum-size	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	312		0	0	0	0	0
+win32	original	initial-A1	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	initial-A2	A2,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	initial-A4	A4,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	initial-A8	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	initial-A16	A16,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	initial-Z1	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	initial-Z2	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z2	0	52		0	0	0	0	0
+win32	original	initial-Z4	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z4	0	52		0	0	0	0	0
+win32	original	initial-YD	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win32	original	interaction-D+L+Y+	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1	0	60		0	0	0	0	0
+win32	original	interaction-D+L+Y-	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	60		0	0	0	0	0
+win32	original	interaction-D+L+YD	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	60		0	0	0	0	0
+win32	original	interaction-D+L-Y+	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1	0	60		0	0	0	0	0
+win32	original	interaction-D+L-Y-	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	60		0	0	0	0	0
+win32	original	interaction-D+L-YD	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	60		0	0	0	0	0
+win32	original	interaction-D-L+Y+	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1	0	60		0	0	0	0	0
+win32	original	interaction-D-L+Y-	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	60		0	0	0	0	0
+win32	original	interaction-D-L+YD	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	60		0	0	0	0	0
+win32	original	interaction-D-L-Y+	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1	0	60		0	0	0	0	0
+win32	original	interaction-D-L-Y-	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	60		0	0	0	0	0
+win32	original	interaction-D-L-YD	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	60		0	0	0	0	0
+win32	original	combined-special	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	312		0	0	0	0	0
+win32	original	numeric-list-A1	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-A2	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-A4	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-A8	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-A16	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-A+	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-A-	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-Z1	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-Z2	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-Z4	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-Z+	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-Z-	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-YD	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-Y+	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	numeric-list-Y-	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win32	original	spacing-comments	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	36		0	0	0	0	0
+win32	original	malformed-switch-list	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win32	original	unsupported-long-query	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$IFOPT' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	original	unsupported-numeric-query	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	1	0	Probe.dpr(5) Error: E1030 Invalid compiler directive: '$IFOPT' | Probe.dpr(7) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(9) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	original	unsupported-reference-query	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	1	0	Probe.dpr(5) Error: E1030 Invalid compiler directive: '$IFOPT' | Probe.dpr(7) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(9) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	original	invalid-enum-size	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'MINENUMSIZE'	7	7	7	7	7
+win32	original	unknown-initial-Y	D-,L+	0	1		7	7	7	7	7
+win32	original	unknown-initial-Z	D-,L+	0	1		7	7	7	7	7
+win32	original	known-after-switch		0	8		0	0	0	0	0
+win32	original	active-include	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	2		7	7	7	7	7
+win32	original	nested-inactive-switches	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	2		0	0	0	0	0
+win32	syntax extension	syntax-short-trailing-space	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-short-trailing-tab	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-short-trailing-newline	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-signed-attached-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-numeric-attached-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-alignment-attached-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-yd-separated-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-yd-punctuation-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-list-space-before-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-list-tab-before-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-list-newline-before-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-yd-list-termination	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-a16-list-termination	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-long-form-tab	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-long-form-spaces	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-long-form-mixed-case	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-long-form-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-long-form-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win32	syntax extension	syntax-space-after-dollar-z	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win32	syntax extension	syntax-space-after-dollar-y	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win32	syntax extension	syntax-space-after-dollar-a	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win32	syntax extension	syntax-tab-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	"Probe.dpr(4) Error: E1030 Invalid compiler directive: '$	'"	7	7	7	7	7
+win32	syntax extension	syntax-newline-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$	7	7	7	7	7
+win32	syntax extension	syntax-long-form-space-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win32	syntax extension	syntax-empty	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$}' | Probe.dpr(7) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(9) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	syntax extension	syntax-whitespace-only	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win32	syntax extension	syntax-space-inside-enum	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Z 1'	7	7	7	7	7
+win32	syntax extension	syntax-tab-inside-reference	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	"Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Y	'"	7	7	7	7	7
+win32	syntax extension	syntax-space-before-resource-sign	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Error: E1026 File not found: '+.RES'	7	7	7	7	7
+win32	syntax extension	syntax-unsigned-switch	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Q'	7	7	7	7	7
+win32	syntax extension	syntax-numeric-ordinary-switch	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Q1'	7	7	7	7	7
+win32	syntax extension	syntax-reference-attached-identifier	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'YDannotation'	7	7	7	7	7
+win32	syntax extension	syntax-reference-attached-digit	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'YD1'	7	7	7	7	7
+win32	syntax extension	syntax-enum-invalid-size	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Z3'	7	7	7	7	7
+win32	syntax extension	syntax-enum-multidigit	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Z10'	7	7	7	7	7
+win32	syntax extension	syntax-alignment-invalid-size	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$A3'	7	7	7	7	7
+win32	syntax extension	syntax-alignment-leading-zero	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$A01'	7	7	7	7	7
+win32	syntax extension	syntax-alignment-invalid-suffix	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$A160'	7	7	7	7	7
+win32	syntax extension	syntax-list-space-after-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win32	syntax extension	syntax-list-tab-after-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	"Probe.dpr(4) Error: E1030 Invalid compiler directive: '$	'"	7	7	7	7	7
+win32	syntax extension	syntax-list-newline-after-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$	7	7	7	7	7
+win32	syntax extension	syntax-list-empty-item	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$,'	7	7	7	7	7
+win32	syntax extension	syntax-list-trailing-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$}' | Probe.dpr(7) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(9) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	syntax extension	syntax-list-trailing-comma-space	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win32	syntax extension	syntax-list-unsupported-item	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Q1'	7	7	7	7	7
+win32	syntax extension	syntax-list-invalid-enum-size	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Z3'	7	7	7	7	7
+win32	syntax extension	syntax-long-form-newline	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win32	syntax extension	syntax-long-form-no-argument	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win32	syntax extension	syntax-long-form-equals	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win32	syntax extension	syntax-long-form-comma-before-argument	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win32	syntax extension	syntax-long-form-sign	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win32	syntax extension	syntax-long-form-identifier-suffix	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win32	syntax extension	syntax-long-form-digit-suffix	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win32	syntax extension	syntax-long-form-invalid-enum	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'MINENUMSIZE'	7	7	7	7	7
+win32	syntax extension	syntax-long-form-invalid-alignment	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'ALIGN'	7	7	7	7	7
+win32	syntax extension	syntax-unknown-switch-name	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'MYSTERYSWITCH'	7	7	7	7	7
+win32	syntax extension	syntax-paren-space-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win32	syntax extension	syntax-unmodeled-tab-before-sign	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		7	7	7	7	7
+win32	syntax extension	syntax-unmodeled-long-form-sign-suffix	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		7	7	7	7	7
+win32	syntax extension	syntax-unmodeled-long-form-leading-zero	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		7	7	7	7	7
+win32	syntax extension	syntax-unmodeled-long-form-numeric-suffix	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		7	7	7	7	7
+win32	syntax extension	syntax-unmodeled-unknown-option-punctuation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		7	7	7	7	7
+win32	syntax extension	syntax-query-tab	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	1		0	0	0	0	0
+win32	syntax extension	syntax-query-spaces	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	1		0	0	0	0	0
+win32	syntax extension	syntax-query-trailing-newline	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	1		0	0	0	0	0
+win32	syntax extension	syntax-query-space-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ ' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	syntax extension	syntax-query-tab-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	"Probe.dpr(4) Error: E1030 Invalid compiler directive: '$	' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'"	7	7	7	7	7
+win32	syntax extension	syntax-query-newline-before-option	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E2173 Missing or invalid conditional symbol in '$IFOPT' directive | Probe.dpr(7) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(9) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	syntax extension	syntax-query-no-separation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'IFOPTR' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	syntax extension	syntax-query-parenthesized	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E2173 Missing or invalid conditional symbol in '$IFOPT' directive | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	syntax extension	syntax-query-space-before-sign	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$IFOPT' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	syntax extension	syntax-query-empty	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E2173 Missing or invalid conditional symbol in '$IFOPT' directive | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	syntax extension	syntax-query-attached-identifier	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	1		7	7	7	7	7
+win32	syntax extension	syntax-query-attached-list	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	1		7	7	7	7	7
+win32	syntax extension	syntax-inactive-switch-arguments	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	2		0	0	0	0	0
+win32	syntax extension	syntax-inactive-bad-header	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(5) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win32	syntax extension	syntax-inactive-bad-query	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(5) Error: E1030 Invalid compiler directive: '$IFOPT' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win32	syntax extension	syntax-inactive-ordinary-comments	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	2		0	0	0	0	0
+win32	syntax extension	syntax-leading-space-else	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win32	syntax extension	syntax-leading-space-endif	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ ' | Probe.dpr(6) Fatal: E2280 Unterminated conditional directive	7	7	7	7	7
+win64	original	compiler-defaults-unknown-to-formatter		0	52		7	7	7	7	7
+win64	original	explicit-initial-context	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	compiler-target-symbols	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	5		0	0	0	0	0
+win64	original	flag-A-plus	A+,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-A-minus	A-,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-A	A-,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-A	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-B-plus	A8,B+,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-B-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-B	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-B	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-C-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-C-minus	A8,B-,C-,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-C	A8,B-,C-,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-C	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-D-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-D-minus	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-D	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-D	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-E-plus	A8,B-,C+,D+,E+,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-E-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-E	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-E	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-F-plus	A8,B-,C+,D+,E-,F+,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-F-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-F	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-F	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-G-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-G-minus	A8,B-,C+,D+,E-,F-,G-,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-G	A8,B-,C+,D+,E-,F-,G-,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-G	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-H-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-H-minus	A8,B-,C+,D+,E-,F-,G+,H-,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-H	A8,B-,C+,D+,E-,F-,G+,H-,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-H	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-I-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-I-minus	A8,B-,C+,D+,E-,F-,G+,H+,I-,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-I	A8,B-,C+,D+,E-,F-,G+,H+,I-,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-I	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-J-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J+,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-J-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-J	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-J	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-K-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K+,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-K-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-K	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-K	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-L-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-L-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-L	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-L	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-M-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M+,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-M-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-M	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-M	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-N-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-N-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N-,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-N	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N-,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-N	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-O-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-O-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O-,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-O	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O-,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-O	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-P-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-P-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P-,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-P	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P-,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-P	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-Q-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-Q-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-Q	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-Q	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-R-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-R-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-R	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-R	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-S-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S+,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-S-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-S	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-S	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-T-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T+,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-T-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-T	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-T	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-U-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U+,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-U-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-U	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-U	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-V-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-V-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V-,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-V	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V-,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-V	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-W-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W+,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-W-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-W	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-W	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-X-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	flag-X-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X-,YD,Z1	0	52		0	0	0	0	0
+win64	original	standalone-X	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X-,YD,Z1	0	156		0	0	0	0	0
+win64	original	combined-X	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-Y-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1	0	52		0	0	0	0	0
+win64	original	flag-Y-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	original	standalone-Y	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	156		0	0	0	0	0
+win64	original	combined-Y	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	flag-Z-plus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z+	0	52		0	0	0	0	0
+win64	original	flag-Z-minus	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z-	0	52		0	0	0	0	0
+win64	original	standalone-Z	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z-	0	156		0	0	0	0	0
+win64	original	combined-Z	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	104		0	0	0	0	0
+win64	original	long-ALIGN	A-,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-BOOLEVAL	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-ASSERTIONS	A8,B-,C-,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-DEBUGINFO	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-IMPORTEDDATA	A8,B-,C+,D+,E-,F-,G-,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-LONGSTRINGS	A8,B-,C+,D+,E-,F-,G+,H-,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-IOCHECKS	A8,B-,C+,D+,E-,F-,G+,H+,I-,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-LOCALSYMBOLS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-TYPEINFO	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-OPTIMIZATION	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O-,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-OPENSTRINGS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P-,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-OVERFLOWCHECKS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-RANGECHECKS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-STACKCHECKS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-TYPEDADDRESS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-SAFEDIVIDE	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-VARSTRINGCHECKS	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V-,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-STACKFRAMES	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-EXTENDEDSYNTAX	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X-,YD,Z1	0	156		0	0	0	0	0
+win64	original	long-REFERENCEINFO	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	156		0	0	0	0	0
+win64	original	long-DEFINITIONINFO	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	156		0	0	0	0	0
+win64	original	numeric-alignment	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	520		0	0	0	0	0
+win64	original	numeric-enum-size	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	312		0	0	0	0	0
+win64	original	initial-A1	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	initial-A2	A2,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	initial-A4	A4,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	initial-A8	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	initial-A16	A16,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	initial-Z1	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	initial-Z2	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z2	0	52		0	0	0	0	0
+win64	original	initial-Z4	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z4	0	52		0	0	0	0	0
+win64	original	initial-YD	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	52		0	0	0	0	0
+win64	original	interaction-D+L+Y+	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1	0	60		0	0	0	0	0
+win64	original	interaction-D+L+Y-	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	60		0	0	0	0	0
+win64	original	interaction-D+L+YD	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	60		0	0	0	0	0
+win64	original	interaction-D+L-Y+	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1	0	60		0	0	0	0	0
+win64	original	interaction-D+L-Y-	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	60		0	0	0	0	0
+win64	original	interaction-D+L-YD	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	60		0	0	0	0	0
+win64	original	interaction-D-L+Y+	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1	0	60		0	0	0	0	0
+win64	original	interaction-D-L+Y-	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	60		0	0	0	0	0
+win64	original	interaction-D-L+YD	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	60		0	0	0	0	0
+win64	original	interaction-D-L-Y+	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1	0	60		0	0	0	0	0
+win64	original	interaction-D-L-Y-	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	60		0	0	0	0	0
+win64	original	interaction-D-L-YD	A8,B-,C+,D-,E-,F-,G+,H+,I+,J-,K-,L-,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	60		0	0	0	0	0
+win64	original	combined-special	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	312		0	0	0	0	0
+win64	original	numeric-list-A1	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-A2	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-A4	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-A8	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-A16	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-A+	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-A-	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-Z1	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-Z2	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-Z4	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-Z+	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-Z-	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-YD	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-Y+	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	numeric-list-Y-	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R+,S-,T-,U-,V+,W-,X+,YD,Z1	0	8		0	0	0	0	0
+win64	original	spacing-comments	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	36		0	0	0	0	0
+win64	original	malformed-switch-list	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win64	original	unsupported-long-query	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$IFOPT' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	original	unsupported-numeric-query	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	1	0	Probe.dpr(5) Error: E1030 Invalid compiler directive: '$IFOPT' | Probe.dpr(7) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(9) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	original	unsupported-reference-query	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	1	0	Probe.dpr(5) Error: E1030 Invalid compiler directive: '$IFOPT' | Probe.dpr(7) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(9) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	original	invalid-enum-size	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'MINENUMSIZE'	7	7	7	7	7
+win64	original	unknown-initial-Y	D-,L+	0	1		7	7	7	7	7
+win64	original	unknown-initial-Z	D-,L+	0	1		7	7	7	7	7
+win64	original	known-after-switch		0	8		0	0	0	0	0
+win64	original	active-include	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	2		7	7	7	7	7
+win64	original	nested-inactive-switches	A8,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,YD,Z1	0	2		0	0	0	0	0
+win64	syntax extension	syntax-short-trailing-space	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-short-trailing-tab	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-short-trailing-newline	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-signed-attached-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-numeric-attached-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-alignment-attached-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-yd-separated-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-yd-punctuation-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-list-space-before-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-list-tab-before-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-list-newline-before-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-yd-list-termination	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-a16-list-termination	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-long-form-tab	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-long-form-spaces	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-long-form-mixed-case	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-long-form-annotation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-long-form-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		0	0	0	0	0
+win64	syntax extension	syntax-space-after-dollar-z	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win64	syntax extension	syntax-space-after-dollar-y	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win64	syntax extension	syntax-space-after-dollar-a	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win64	syntax extension	syntax-tab-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	"Probe.dpr(4) Error: E1030 Invalid compiler directive: '$	'"	7	7	7	7	7
+win64	syntax extension	syntax-newline-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$	7	7	7	7	7
+win64	syntax extension	syntax-long-form-space-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win64	syntax extension	syntax-empty	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$}' | Probe.dpr(7) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(9) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	syntax extension	syntax-whitespace-only	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win64	syntax extension	syntax-space-inside-enum	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Z 1'	7	7	7	7	7
+win64	syntax extension	syntax-tab-inside-reference	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	"Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Y	'"	7	7	7	7	7
+win64	syntax extension	syntax-space-before-resource-sign	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Error: E1026 File not found: '+.RES'	7	7	7	7	7
+win64	syntax extension	syntax-unsigned-switch	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Q'	7	7	7	7	7
+win64	syntax extension	syntax-numeric-ordinary-switch	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Q1'	7	7	7	7	7
+win64	syntax extension	syntax-reference-attached-identifier	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'YDannotation'	7	7	7	7	7
+win64	syntax extension	syntax-reference-attached-digit	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'YD1'	7	7	7	7	7
+win64	syntax extension	syntax-enum-invalid-size	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Z3'	7	7	7	7	7
+win64	syntax extension	syntax-enum-multidigit	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Z10'	7	7	7	7	7
+win64	syntax extension	syntax-alignment-invalid-size	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$A3'	7	7	7	7	7
+win64	syntax extension	syntax-alignment-leading-zero	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$A01'	7	7	7	7	7
+win64	syntax extension	syntax-alignment-invalid-suffix	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$A160'	7	7	7	7	7
+win64	syntax extension	syntax-list-space-after-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win64	syntax extension	syntax-list-tab-after-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	"Probe.dpr(4) Error: E1030 Invalid compiler directive: '$	'"	7	7	7	7	7
+win64	syntax extension	syntax-list-newline-after-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$	7	7	7	7	7
+win64	syntax extension	syntax-list-empty-item	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$,'	7	7	7	7	7
+win64	syntax extension	syntax-list-trailing-comma	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$}' | Probe.dpr(7) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(9) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	syntax extension	syntax-list-trailing-comma-space	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win64	syntax extension	syntax-list-unsupported-item	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Q1'	7	7	7	7	7
+win64	syntax extension	syntax-list-invalid-enum-size	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$Z3'	7	7	7	7	7
+win64	syntax extension	syntax-long-form-newline	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win64	syntax extension	syntax-long-form-no-argument	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win64	syntax extension	syntax-long-form-equals	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win64	syntax extension	syntax-long-form-comma-before-argument	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win64	syntax extension	syntax-long-form-sign	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win64	syntax extension	syntax-long-form-identifier-suffix	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win64	syntax extension	syntax-long-form-digit-suffix	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'RANGECHECKS'	7	7	7	7	7
+win64	syntax extension	syntax-long-form-invalid-enum	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'MINENUMSIZE'	7	7	7	7	7
+win64	syntax extension	syntax-long-form-invalid-alignment	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'ALIGN'	7	7	7	7	7
+win64	syntax extension	syntax-unknown-switch-name	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'MYSTERYSWITCH'	7	7	7	7	7
+win64	syntax extension	syntax-paren-space-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win64	syntax extension	syntax-unmodeled-tab-before-sign	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		7	7	7	7	7
+win64	syntax extension	syntax-unmodeled-long-form-sign-suffix	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		7	7	7	7	7
+win64	syntax extension	syntax-unmodeled-long-form-leading-zero	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		7	7	7	7	7
+win64	syntax extension	syntax-unmodeled-long-form-numeric-suffix	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		7	7	7	7	7
+win64	syntax extension	syntax-unmodeled-unknown-option-punctuation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	52		7	7	7	7	7
+win64	syntax extension	syntax-query-tab	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	1		0	0	0	0	0
+win64	syntax extension	syntax-query-spaces	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	1		0	0	0	0	0
+win64	syntax extension	syntax-query-trailing-newline	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	1		0	0	0	0	0
+win64	syntax extension	syntax-query-space-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$ ' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	syntax extension	syntax-query-tab-after-dollar	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	"Probe.dpr(4) Error: E1030 Invalid compiler directive: '$	' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'"	7	7	7	7	7
+win64	syntax extension	syntax-query-newline-before-option	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E2173 Missing or invalid conditional symbol in '$IFOPT' directive | Probe.dpr(7) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(9) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	syntax extension	syntax-query-no-separation	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: 'IFOPTR' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	syntax extension	syntax-query-parenthesized	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E2173 Missing or invalid conditional symbol in '$IFOPT' directive | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	syntax extension	syntax-query-space-before-sign	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E1030 Invalid compiler directive: '$IFOPT' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	syntax extension	syntax-query-empty	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(4) Error: E2173 Missing or invalid conditional symbol in '$IFOPT' directive | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ELSE' | Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	syntax extension	syntax-query-attached-identifier	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	1		7	7	7	7	7
+win64	syntax extension	syntax-query-attached-list	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	1		7	7	7	7	7
+win64	syntax extension	syntax-inactive-switch-arguments	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	2		0	0	0	0	0
+win64	syntax extension	syntax-inactive-bad-header	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(5) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win64	syntax extension	syntax-inactive-bad-query	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(5) Error: E1030 Invalid compiler directive: '$IFOPT' | Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ENDIF'	7	7	7	7	7
+win64	syntax extension	syntax-inactive-ordinary-comments	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	0	2		0	0	0	0	0
+win64	syntax extension	syntax-leading-space-else	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(6) Error: E1030 Invalid compiler directive: '$ '	7	7	7	7	7
+win64	syntax extension	syntax-leading-space-endif	A1,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q+,R-,S-,T-,U-,V+,W-,X+,Y-,Z1	1	0	Probe.dpr(8) Error: E1030 Invalid compiler directive: '$ ' | Probe.dpr(6) Fatal: E2280 Unterminated conditional directive	7	7	7	7	7

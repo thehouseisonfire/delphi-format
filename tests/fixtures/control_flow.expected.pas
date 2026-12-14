@@ -8,8 +8,8 @@ uses
 }
 
 var
-  TextValue: String;
-  LowerCaseType: string;
+  TextValue    : String;
+  LowerCaseType: String;
 
 begin
   if Ready then TextValue := 'single';

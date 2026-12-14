@@ -57,6 +57,7 @@ const
     '  -inplace: change the source file without backup.' + NativeLineBreak +
     '  -out: output to a separate file.' + NativeLineBreak +
     '  -backup: change the source file and leave a backup copy.' + NativeLineBreak +
+    '  -check: report formatting drift without writing files (0 clean, 8 drift, 7 file/directory error).' + NativeLineBreak +
     '   Default: inplace.' + NativeLineBreak +
     NativeLineBreak +
     'Other options:' + NativeLineBreak +

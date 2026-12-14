@@ -33,7 +33,7 @@ unit AlignAssign;
 
 interface
 
-uses SourceToken, AlignBase, SwitchableVisitor, ParseTreeNode, Tokens;
+uses Classes, SourceToken, AlignBase, SwitchableVisitor, ParseTreeNode, Tokens;
 
 type
 
@@ -62,6 +62,7 @@ type
   private
     fiLastGroupLine: Integer;
     function AlignmentItem(const Token: TSourceToken): TParseTreeNode;
+    procedure AlignDeclarationGroup(const Group: TList; const FormalParams: Boolean);
     function NextDeclarationSeparator(const Token: TSourceToken;
       const Item: TParseTreeNode): TSourceToken;
   protected
@@ -88,7 +89,7 @@ implementation
 
 uses
   { local}
-  Classes, Math, FormatFlags, JcfSettings, TokenUtils, ParseTreeNodeType;
+  Math, FormatFlags, JcfSettings, TokenUtils, ParseTreeNodeType;
 
 { TAlignAssign }
 
@@ -255,13 +256,54 @@ begin
   end;
 end;
 
+procedure TAlignExistingSeparators.AlignDeclarationGroup(const Group: TList;
+  const FormalParams: Boolean);
+var
+  I, FirstStart, Offset, MinOffset, MaxOffset: Integer;
+  Token, ItemStart: TSourceToken;
+begin
+  if Group.Count < 2 then
+    Exit;
+
+  // Spacing has already normalized each separator. Base the group on its
+  // natural widths, so an old column (or a missing gap) cannot set the target.
+  FirstStart := TSourceToken(TSourceToken(Group[0]).Parent.FirstSolidLeaf).OriginalXPosition;
+  MinOffset := MaxInt;
+  MaxOffset := 0;
+  for I := 0 to Group.Count - 1 do
+  begin
+    Token := TSourceToken(Group[I]);
+    ItemStart := TSourceToken(Token.Parent.FirstSolidLeaf);
+    // Hanging parameter starts can have different anchors. Use compact
+    // separators for the entire list section in that case.
+    if FormalParams and (ItemStart.OriginalXPosition <> FirstStart) then
+      Exit;
+    Offset := Token.XPosition - ItemStart.XPosition;
+    MinOffset := Min(MinOffset, Offset);
+    MaxOffset := Max(MaxOffset, Offset);
+  end;
+
+  if (MaxOffset - MinOffset > FormatSettings.Align.MaxVariance) or
+    (MaxOffset + 1 > FormatSettings.Align.MaxColumn) then
+    Exit;
+
+  for I := 0 to Group.Count - 1 do
+  begin
+    Token := TSourceToken(Group[I]);
+    ItemStart := TSourceToken(Token.Parent.FirstSolidLeaf);
+    Offset := Token.XPosition - ItemStart.XPosition;
+    if Offset < MaxOffset then
+      InsertSpacesBefore(Token, MaxOffset - Offset);
+  end;
+end;
+
 function TAlignExistingSeparators.EnabledVisitSourceToken(const pcNode: TObject): Boolean;
 var
   Token, Current, Prev, ItemStart: TSourceToken;
   Item, CurrentItem: TParseTreeNode;
   Group: TList;
-  I, Column, Gap, FirstGap, OriginalOffset, CurrentOffset, Padding: Integer;
-  Padded, FormalParams: Boolean;
+  I, Column, Gap, OriginalOffset, CurrentOffset, Padding: Integer;
+  Padded: Boolean;
 begin
   Result := False;
   Token := TSourceToken(pcNode);
@@ -272,8 +314,6 @@ begin
     Exit;
 
   Column := 0;
-  FormalParams := Item.NodeType = nFormalParam;
-  FirstGap := -1;
   Padded := False;
   Group := TList.Create;
   try
@@ -281,36 +321,32 @@ begin
     CurrentItem := Item;
     repeat
       Group.Add(Current);
-      ItemStart := TSourceToken(CurrentItem.FirstSolidLeaf);
-      CurrentOffset := Current.XPosition - ItemStart.XPosition;
-      OriginalOffset := Current.OriginalXPosition - ItemStart.OriginalXPosition;
-      if FormalParams then
-        // Parameters can start at different columns within the same heading.
-        Column := Max(Column, CurrentOffset - OriginalOffset)
-      else
+      if feSeparator = ttAssign then
+      begin
+        ItemStart := TSourceToken(CurrentItem.FirstSolidLeaf);
+        CurrentOffset := Current.XPosition - ItemStart.XPosition;
+        OriginalOffset := Current.OriginalXPosition - ItemStart.OriginalXPosition;
         Column := Max(Column, Max(CurrentOffset, OriginalOffset));
-      Prev := Current.PriorSolidToken;
-      Gap := Current.OriginalXPosition - Prev.OriginalXPosition - Length(Prev.SourceCode);
-      if FirstGap < 0 then
-        FirstGap := Gap;
-      // Colons can be deliberately aligned with only a single extra space.
-      Padded := Padded or (Gap > 1) or ((feSeparator = ttColon) and (Gap <> FirstGap));
+        Prev := Current.PriorSolidToken;
+        Gap := Current.OriginalXPosition - Prev.OriginalXPosition - Length(Prev.SourceCode);
+        Padded := Padded or (Gap > 1);
+      end;
       fiLastGroupLine := Current.YPosition;
       Current := NextDeclarationSeparator(Current, CurrentItem);
       if Current = nil then
         Break;
       CurrentItem := AlignmentItem(Current);
     until (CurrentItem.NodeType <> Item.NodeType) or (CurrentItem.Parent <> Item.Parent) or
-      (Current.OriginalXPosition <> Token.OriginalXPosition);
+      ((feSeparator = ttAssign) and (Current.OriginalXPosition <> Token.OriginalXPosition));
 
-    if Padded and (Group.Count > 1) then
+    if feSeparator <> ttAssign then
+      AlignDeclarationGroup(Group, Item.NodeType = nFormalParam)
+    else if Padded and (Group.Count > 1) then
       for I := 0 to Group.Count - 1 do
       begin
         Current := TSourceToken(Group[I]);
         ItemStart := TSourceToken(AlignmentItem(Current).FirstSolidLeaf);
         Padding := Column + ItemStart.XPosition - Current.XPosition;
-        if FormalParams then
-          Inc(Padding, Current.OriginalXPosition - ItemStart.OriginalXPosition);
         if Padding > 0 then
           InsertSpacesBefore(Current, Padding);
       end;

@@ -8,13 +8,16 @@ Consulte o [guia em português](docs/distribuicao.md) para instalar, atualizar e
 
 ## Conservative formatting
 
-The conservative profile focuses on changes that are easy to review in an existing codebase. It corrects indentation and spacing while keeping line breaks, identifier spelling, and source bytes that carry meaning. It can retain intentional multiline indentation and simple column alignment without reflowing statements. It leaves uses order, block delimiters, and optional semicolons alone. It inserts a missing separator after ordinary `//` comments and a missing space before inline comments.
+The conservative profile focuses on changes that are easy to review in an existing codebase. It corrects indentation and spacing and applies canonical casing to parsed Pascal keywords, contextual directives, and built-in names in recognized type positions. It preserves line breaks, ordinary identifiers, and source bytes that carry meaning. It aligns adjacent declarations when the resulting column is compact, keeps multiline continuations attached to their anchors, and preserves comment text. It leaves uses order, block delimiters, and optional semicolons alone.
 
 The existing [legacy profile](pascal-format.cfg) and [upstream alternate profile](pascal-format.new.cfg) retain their settings. Select the [conservative profile](pascal-format.conservative.cfg) explicitly. See the [configuration reference](docs/configuration.md) for XML options, defaults, and precedence.
 
 ```sh
 # Preview a single file and leave its input untouched
 ./pascal-format -config=pascal-format.conservative.cfg -out Preview.pas MyUnit.pas
+
+# Report drift without writing files
+./pascal-format -config=pascal-format.conservative.cfg -r -check path/to/sources
 
 # Format a directory tree, keeping a backup of each changed file
 ./pascal-format -config=pascal-format.conservative.cfg -r -backup path/to/sources
@@ -38,12 +41,23 @@ The preservation path rejects UTF-16 and UTF-32 BOMs, embedded NUL bytes, and ma
 | `-out` | Write a separate output file, normally `Unit.fmt.pas` beside `Unit.pas`. For a single file, pass the destination immediately after `-out` and the source separately. |
 | `-backup` | Replace changed files and save their original bytes as `Unit.bak.pas`. An earlier backup at that path can be replaced. |
 | `-inplace` | Replace changed files without a backup. This is the default output mode. |
+| `-check` | Report which files an in-place run would change. Accepts read-only inputs and creates no output, backup, or staging files. |
 
-Batch scanning skips unlisted extensions, hidden or system entries, symbolic links or reparse points encountered during scanning, special files, and files with a `.bak` or `.fmt` suffix before the source extension. The default batch extensions are `pas`, `pp`, and `dpr`. A profile can override them with `Clarify.FileExtensions`.
+Batch scanning skips unlisted extensions, hidden or system entries, symbolic links or reparse points encountered during scanning, special files, and files with a `.bak` or `.fmt` suffix before the source extension. The default batch extensions are `pas`, `pp`, and `dpr`. The conservative profile also includes `dpk` through `Clarify.FileExtensions`.
 
-The CLI reports file failures and continues processing subsequent files. It stages output beside its destination and replaces the destination only after writing the staged file. Parsing or writing failures leave the affected source intact. Unchanged source files are left untouched in in-place and backup modes. Replacements happen per file, so successful writes remain in place if a later file fails.
+The CLI reports file failures and continues processing subsequent files. Write modes create staging files exclusively beside their destinations, write through the creation handles, and flush completed bytes before replacement. The conservative path reparses changed output with the same settings and verifies that an additional formatting pass produces identical text. Unchanged input is left untouched in in-place and backup modes.
 
-The summary reports formatted, unchanged, skipped, and failed entries. Detected directory errors are reported separately. The CLI returns `0` for success and `7` for conversion or directory failures. Config and invocation errors can return other nonzero codes. Run `pascal-format -?` for the command-line reference.
+The formatter checks for concurrent source and destination edits before replacement. The check and replacement are separate operations. Concurrent writes to the same destination and directories shared with other writers require external coordination. Backup and source replacement are also separate operations. A backup can succeed before a later source replacement fails. Each replacement is atomic on the tested local filesystems.
+
+### Filesystem metadata
+
+The preservation options describe source bytes. Replacements create a new filesystem object. On Linux the formatter copies the source’s ordinary POSIX permission bits (mode `0777` mask) to formatted files and backups. File ownership, special mode bits, timestamps, extended attributes, POSIX ACLs, hard-link relationships, and other filesystem metadata are outside that contract. On Windows the new object uses the staging directory’s inherited security settings. Existing timestamps, attributes, ACLs, hard-link relationships, and NTFS alternate data streams are outside that contract. Linux user extended attributes and NTFS alternate data streams were observed to disappear from replaced file objects and were absent from backups. A separate output leaves the original file object intact. Check mode never replaces anything.
+
+The summary reports formatted (or would format), unchanged, skipped, and failed entries. In check mode, exit status `0` means every eligible file was clean, `8` means at least one would change, and `7` means processing failed, including a missing or unreadable configuration, input, or directory. Failures take precedence over drift. A missing source argument, an unknown option, or conflicting options return `1`. Check mode is distinct from `-inplace`, `-out`, `-backup`, `-obfuscate`, and `-y`. The selected profile is read only. A normal write run returns `0` on success or `7` on a processing failure. Run `pascal-format -?` for the command-line reference.
+
+## Conditional compilation
+
+The shipped profiles leave branch selection off. The conservative profile preserves unresolved conditional regions byte-for-byte. For files where the parser needs a single branch, copy the conservative profile, enable `PreProcessor`, and set `DefinedSymbols` and `DefinedOptions` to the actual target. Selected profiles format the active branch and preserve inactive bytes. An active include makes selection fail safely because it can change the compiler state or insert source. When validating multiple compiler configurations, run each profile against the same original source. See the [conditional preprocessing settings](docs/configuration.md#case-and-conditional-preprocessing).
 
 ## Known limitations
 
@@ -51,9 +65,7 @@ JCF parses complete Pascal source files before it formats them. It can reject va
 
 The Delphi grammar handles stacked attribute groups, including compiler directives between groups, and qualified class destructor implementations. The Win32 inline assembler parser accepts both unary signs in operands, including offsets such as `Values[+4]`.
 
-Conditional preprocessing is off in the conservative profile. The parser sees both sides of a conditional and may fail when alternatives cannot be parsed together, such as mutually exclusive method bodies. The inherited optional preprocessor evaluates a subset of directives using its own symbols and options. It does not reproduce the compiler’s build environment. Keep it off for general batch use and use an explicit profile for a known target when preprocessing is necessary.
-
-The [validation report](docs/validation.md) records the final 2,210-entry corpus run, classifies the remaining failures, and describes a separate test of the eight `uInfo32.pas` copies with Tokyo-target preprocessing.
+The [validation report](docs/validation.md) records the corpus, compiler, and regression runs.
 
 ## Build, install, and test
 
@@ -87,7 +99,7 @@ install -m 644 pascal-format.cfg pascal-format.conservative.cfg "$HOME/.config/p
 pascal-format -config="$HOME/.config/pascal-format/pascal-format.conservative.cfg" -out MyUnit.pas
 ```
 
-For the plain `pascal-format` invocation, the default configuration is `pascal-format.cfg` alongside the executable. The Windows x64 release build uses Free Pascal 3.2.2 with the Win64 target installed. Run `powershell -File distribution/build-windows.ps1` with `fpc.exe` on PATH, or supply the compiler path through `-Compiler`. Point editor integrations at that executable and profile. The corpus validation was run on Linux. Delphi 10.2 Tokyo was used to check representative source syntax.
+For the plain `pascal-format` invocation, the default configuration is `pascal-format.cfg` alongside the executable. The Windows x64 release build uses Free Pascal 3.2.2 with the Win64 target installed. Run `powershell -File distribution/build-windows.ps1` with `fpc.exe` on PATH, or supply the compiler path through `-Compiler`. Point editor integrations at that executable and profile. Run the same regression suite on Linux and Windows with `python -B -m unittest discover -s tests -v`. Set `JCF_EXECUTABLE` to test a binary outside the repository root.
 
 ## Editor integration
 

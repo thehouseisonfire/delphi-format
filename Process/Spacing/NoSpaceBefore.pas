@@ -85,6 +85,10 @@ begin
 
   if pt.TokenType in NoSpaceAnywhere then
   begin
+    // A real literal may end in a dot. Keep it separate from the selector.
+    if (pt.TokenType = ttDot) and (lcPrev <> nil) and (lcPrev.TokenType = ttNumber) and
+      (lcPrev.SourceCode[Length(lcPrev.SourceCode)] = '.') then
+      Exit;
     Result := True;
     exit;
   end;

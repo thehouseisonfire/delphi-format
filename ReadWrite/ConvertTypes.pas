@@ -33,7 +33,7 @@ interface
   this unit is simple type defs with no dependencies 
 }
 type
-  TBackupMode = (cmInPlace, cmInPlaceWithBackup, cmSeparateOutput);
+  TBackupMode = (cmInPlace, cmInPlaceWithBackup, cmSeparateOutput, cmCheck);
   TSourceMode = (fmSingleFile, fmDirectory, fmDirectoryRecursive);
 
   TStatusMessageType = (

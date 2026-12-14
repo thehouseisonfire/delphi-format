@@ -44,7 +44,8 @@ type
     rcSettingsNotRead = 4,
     rcFileNotFound = 5,
     rcDirectoryNotFound = 6,
-    rcConvertError = 7
+    rcConvertError = 7,
+    rcFormattingDrift = 8
     );
 
 procedure HaltOnError(const returnCode: TJcfCommandLineReturnCode);

@@ -40,7 +40,7 @@ type
   TSetCaps = class(TSetBase)
   private
 
-    fbEnabled: boolean;
+    fbEnabled, fbCanonical: Boolean;
     feReservedWords, feOperators, feDirectives, feConstants,
     feTypes: TCapitalisationType;
 
@@ -52,6 +52,7 @@ type
     procedure ReadFromStream(const pcStream: TSettingsInput); override;
 
     property Enabled: boolean read fbEnabled write fbEnabled;
+    property Canonical: Boolean read fbCanonical write fbCanonical;
 
     property ReservedWords: TCapitalisationType
       read feReservedWords write feReservedWords;
@@ -68,6 +69,7 @@ implementation
 
 const
   REG_ENABLED    = 'Enabled';
+  REG_CANONICAL  = 'Canonical';
   REG_RESERVED_WORDS = 'ReservedWords';
   REG_OPERATORS  = 'Operators';
   REG_DIRECTIVES = 'Directives';
@@ -87,6 +89,7 @@ begin
   Assert(pcStream <> nil);
 
   fbEnabled := pcStream.Read(REG_ENABLED, True);
+  fbCanonical := pcStream.Read(REG_CANONICAL, False);
 
   feReservedWords := TCapitalisationType(pcStream.Read(REG_RESERVED_WORDS,
     Ord(ctLower)));
@@ -101,6 +104,7 @@ begin
   Assert(pcOut <> nil);
 
   pcOut.Write(REG_ENABLED, fbEnabled);
+  pcOut.Write(REG_CANONICAL, fbCanonical);
 
   pcOut.Write(REG_RESERVED_WORDS, Ord(feReservedWords));
   pcOut.Write(REG_OPERATORS, Ord(feOperators));

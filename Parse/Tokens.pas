@@ -1042,55 +1042,38 @@ end;
 
 const
   PreProcessorSymbolData: array[TPreProcessorSymbolType] of string = (
-    '$$$$$$$$$$',
-    '{$DEFINE',
-    '{$UNDEF',
-    '{$IFDEF',
-    '{$IFNDEF',
-    '{$IFOPT',
-    '{$IF',
-    '{$ELSEIF',
-    '{$ELSE',
-    '{$ENDIF',
-    '{$IFEND'
+    '',
+    'DEFINE', 'UNDEF', 'IFDEF', 'IFNDEF', 'IFOPT', 'IF',
+    'ELSEIF', 'ELSE', 'ENDIF', 'IFEND'
     );
 
-
-{ given a token, identify the preprocessor symbol and the text after it }
 procedure GetPreprocessorSymbolData(const psSourceCode: String;
   var peSymbolType: TPreProcessorSymbolType; var psText: String);
 var
-  leLoop:    TPreProcessorSymbolType;
-  liItemLen: integer;
+  Symbol: TPreProcessorSymbolType;
+  KeywordLength: Integer;
 begin
   peSymbolType := ppNone;
   psText := '';
+  if StrLeft(psSourceCode, 2) = '{$' then
+    psText := Copy(psSourceCode, 3, Length(psSourceCode) - 3)
+  else if StrLeft(psSourceCode, 3) = '(*$' then
+    psText := Copy(psSourceCode, 4, Length(psSourceCode) - 5)
+  else
+    Exit;
 
-  for leLoop := low(TPreProcessorSymbolType) to High(TPreProcessorSymbolType) do
+  psText := Trim(psText);
+  for Symbol := Succ(Low(TPreProcessorSymbolType)) to High(TPreProcessorSymbolType) do
   begin
-    if leLoop = ppNone then
-      continue;
-
-    liItemLen := Length(PreProcessorSymbolData[leLoop]);
-    if AnsiSameText(StrLeft(psSourceCode, liItemLen), PreProcessorSymbolData[leLoop]) and
-      ( not CharIsAlpha(psSourceCode[liItemLen + 1])) then
+    KeywordLength := Length(PreProcessorSymbolData[Symbol]);
+    if SameText(Copy(psText, 1, KeywordLength), PreProcessorSymbolData[Symbol]) and
+      ((Length(psText) = KeywordLength) or CharIsWhiteSpace(psText[KeywordLength + 1]) or
+        (psText[KeywordLength + 1] = '(')) then
     begin
-      peSymbolType := leLoop;
-      break;
+      peSymbolType := Symbol;
+      psText := Trim(Copy(psText, KeywordLength + 1, MaxInt));
+      Exit;
     end;
-  end;
-
-  if peSymbolType = ppNone then
-    exit;
-
-  psText := StrRestOf(psSourceCode, Length(PreProcessorSymbolData[peSymbolType]) + 1);
-
-  if psText <> '' then
-  begin
-    if StrRight(psText, 1) = '}' then
-      psText := StrChopRight(psText, 1);
-
-    psText := Trim(psText);
   end;
 end;
 

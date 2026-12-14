@@ -421,6 +421,10 @@ begin
   if (lcCurrentToken = nil) or not (lcCurrentToken.TokenType in peTokenTypes) then
     raise TEParseError.Create('Unexpected end of file, expected ' + DescribeTarget, nil);
 
+  if ttIdentifier in peTokenTypes then
+    lcCurrentToken.ParsedWordRole := pwrIdentifier
+  else
+    lcCurrentToken.ParsedWordRole := pwrGrammar;
   Inc(fiTokenCount);
 
   { add trailing white space

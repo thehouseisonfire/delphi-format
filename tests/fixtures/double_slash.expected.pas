@@ -1,20 +1,20 @@
 program DoubleSlash;
 
-uses       // Dependências
+uses       //Dependências
   SysUtils;
 
 begin
-  // Calculando Total
+  //Calculando Total
   //  Verifica estoque
-  Total := 1; // Preço	unitário
+  Total := 1; //Preço	unitário
   //	Ação necessária
-  // function RelacaoComissao: Real;
-  // begin
+  //function RelacaoComissao: Real;
+  //begin
   //  if PrecoVenda = PrecoMinimo then
   //    Result := PcComissao
   //  else
   //    Result := PcMinimo;
-  // end;
+  //end;
   if iRes <> 0 then // Se encontrar
   begin // Carrega o recurso
     Recurso := nil; // Inicializa o stream
@@ -22,8 +22,8 @@ begin
   end;
   Value := 10;       // First value
   OtherValue := 20;  // Second value
-  Total := 30;	// Já alinhado
-  Address := 'https://exemplo.com//caminho'; // Endereço
+  Total := 30;	//Já alinhado
+  Address := 'https://exemplo.com//caminho'; //Endereço
   Standalone := '//sem espaço';
   SetText('x') {Comentário};
   Total := 40;{$HINTS OFF}

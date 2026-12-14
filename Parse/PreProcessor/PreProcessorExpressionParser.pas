@@ -79,6 +79,7 @@ type
     fcDefinedSymbols: TStrings;
 
     function ParseExpr: boolean;
+    function ParseConjunction: boolean;
     function ParseTerm: boolean;
 
     function CurrentTokenType: TPreProcessorSymbol;
@@ -86,7 +87,6 @@ type
 
     procedure Consume(const peType: TPreProcessorSymbol);
     function SymbolIsDefined(const psSymbol: string): boolean;
-    function SymbolIsDeclared(const psSymbol: string): boolean;
   public
     function Parse: boolean;
 
@@ -102,7 +102,8 @@ implementation
 
 procedure TPreProcessorExpressionParser.Consume(const peType: TPreProcessorSymbol);
 begin
-  Assert(CurrentTokenType = peType,
+  if CurrentTokenType <> peType then
+    raise PreProcessorParseFailedException.Create(
     'expected token ' + PreProcessorSymbolToString(peType) +
     ' got ' + PreProcessorSymbolToString(CurrentTokenType) +
     ' at position ' + IntToStr(fiCurrentIndex));
@@ -136,36 +137,38 @@ end;
 
 function TPreProcessorExpressionParser.ParseExpr: boolean;
 var
-  lbExprResult: boolean;
+  Op: TPreProcessorSymbol;
+  Right: Boolean;
+begin
+  Result := ParseConjunction;
+  while CurrentTokenType in [eOr, eXor] do
+  begin
+    Op := CurrentTokenType;
+    Consume(Op);
+    Right := ParseConjunction;
+    if Op = eOr then
+      Result := Result or Right
+    else
+      Result := Result xor Right;
+  end;
+end;
+
+function TPreProcessorExpressionParser.ParseConjunction: boolean;
+var
+  Right: Boolean;
 begin
   Result := ParseTerm;
-
-  if MoreTokens then
-    case CurrentTokenType of
-    eAnd:
-    begin
-      Consume(eAnd);
-      // always evaluate this
-      lbExprResult := ParseExpr;
-      Result := Result and lbExprResult;
-    end;
-    eOr:
-    begin
-      Consume(eOr);
-      // always evaluate this
-      lbExprResult := ParseExpr;
-      Result := Result or lbExprResult;
-    end;
-    eCloseBracket:
-      ;// do nothing, should be matched to open bracket below
-
-    else
-      raise PreProcessorParseFailedException.Create(
-        'Preprocessor expression could not be parsed');
-    end;
+  while CurrentTokenType = eAnd do
+  begin
+    Consume(eAnd);
+    Right := ParseTerm;
+    Result := Result and Right;
+  end;
 end;
 
 function TPreProcessorExpressionParser.ParseTerm: boolean;
+var
+  Symbol: Integer;
 begin
 
   case CurrentTokenType of
@@ -179,18 +182,13 @@ begin
   begin
     Consume(eDefined);
     Consume(eOpenBracket);
-    Result := SymbolIsDefined(Tokens.Items[fiCurrentIndex].SourceCode);
+    Symbol := fiCurrentIndex;
     Consume(eIdentifier);
+    Result := SymbolIsDefined(Tokens.Items[Symbol].SourceCode);
     Consume(eCloseBracket);
   end;
   eDeclared:
-  begin
-    Consume(eDeclared);
-    Consume(eOpenBracket);
-    Result := SymbolIsDeclared(Tokens.Items[fiCurrentIndex].SourceCode);
-    Consume(eIdentifier);
-    Consume(eCloseBracket);
-  end;
+    raise PreProcessorParseFailedException.Create('Declared requires Delphi identifier resolution');
 
   eNot:
   begin
@@ -207,15 +205,8 @@ begin
     Consume(eFalse);
     Result := False;
   end;
-  eIdentifier:
-  begin
-    Consume(eIdentifier);
-    // we don't know, so guess. One of us can't be wrong
-    Result := True;
-  end;
   else
   begin
-    CurrentTokenType;
     raise PreProcessorParseFailedException.Create(
       'Preprocessor term could not be parsed');
   end;
@@ -226,14 +217,6 @@ end;
 function TPreProcessorExpressionParser.SymbolIsDefined(const psSymbol: string): boolean;
 begin
   Result := DefinedSymbols.IndexOf(psSymbol) >= 0;
-end;
-
-function TPreProcessorExpressionParser.SymbolIsDeclared(const psSymbol: string): boolean;
-begin
-  { 'Declared returns true if the argument passed to it
-    is a valid declared Delphi identifier visible within the current scope.'
-   we are faking it }
-  Result := (psSymbol <> '');
 end;
 
 end.

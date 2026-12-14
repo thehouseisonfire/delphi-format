@@ -53,7 +53,7 @@ uses
   SysUtils,
   { local }
   JcfStringUtils,
-  SourceToken, SettingsTypes, Tokens,
+  SourceToken, SettingsTypes, Tokens, ParseTreeNodeType,
   JcfSettings, FormatFlags, TokenUtils;
 
 procedure FixCaps(const pct: TSourceToken; const caps: TCapitalisationType);
@@ -82,6 +82,70 @@ begin
   end;
 end;
 
+procedure FixCanonicalCaps(const Token: TSourceToken);
+const
+  BuiltInNames: array[0..61] of string = (
+    'AnsiChar', 'AnsiString', 'Boolean', 'Byte', 'ByteBool', 'Cardinal', 'Char',
+    'Comp', 'Currency', 'Double', 'Extended', 'Int8', 'Int16', 'Int32', 'Int64',
+    'Integer', 'IntPtr', 'LongBool', 'LongInt', 'LongWord', 'NativeInt', 'NativeUInt',
+    'OleVariant', 'PAnsiChar', 'PAnsiString', 'PChar', 'Pointer', 'PShortString',
+    'PString', 'PUCS2Char', 'PUCS4Char', 'PUnicodeString', 'PWideChar',
+    'PWideString', 'PUTF8String', 'PRawByteString', 'RawByteString', 'Real',
+    'Real48', 'ShortInt', 'ShortString', 'Single', 'SmallInt', 'String', 'Text',
+    'TextFile', 'UCS2Char', 'UCS4Char', 'UCS4String', 'UInt8', 'UInt16', 'UInt32', 'UInt64',
+    'UIntPtr', 'UnicodeString', 'UTF8Char', 'UTF8String', 'Variant', 'WideChar', 'WideString', 'Word', 'WordBool');
+var
+  I: Integer;
+  Name, Qualifier: TSourceToken;
+  IsTypeName: Boolean;
+begin
+  if (Token.ParsedWordRole = pwrUnclassified) or Token.IsEscapedIdentifier then
+    Exit;
+
+  // Keep the assembler body byte-for-byte in the casing pass.
+  if IsInsideAsm(Token) and not
+    ((Token.TokenType in [ttAsm, ttEnd]) and Token.HasParentNode(nAsm, 1)) then
+    Exit;
+
+  if (Token.ParsedWordRole = pwrGrammar) then
+    case Token.WordType of
+    wtReservedWord, wtReservedWordDirective, wtOperator:
+      Token.SourceCode := LowerCase(Token.SourceCode);
+    wtBuiltInConstant:
+      case Token.TokenType of
+      ttNil: Token.SourceCode := 'nil';
+      ttTrue: Token.SourceCode := 'True';
+      ttFalse: Token.SourceCode := 'False';
+      end;
+    end;
+
+  IsTypeName := (Token.WordType = wtBuiltInType) and (Token.ParsedWordRole = pwrGrammar);
+  if Token.HasParentNode(nIdentifier, 1) and Token.HasParentNode(nType, 2) then
+  begin
+    // A bare name in a type production can be predefined without being a lexer keyword.
+    Name := Token.PriorSolidToken;
+    if (Name <> nil) and (Name.TokenType = ttDot) then
+    begin
+      Qualifier := Name.PriorSolidToken;
+      IsTypeName := (Qualifier <> nil) and SameText(Qualifier.SourceCode, 'System') and
+        ((Qualifier.PriorSolidToken = nil) or (Qualifier.PriorSolidToken.TokenType <> ttDot));
+    end
+    else
+    begin
+      Name := Token.NextSolidToken;
+      IsTypeName := (Name = nil) or not (Name.TokenType in [ttDot, ttColon]);
+    end;
+  end;
+
+  if IsTypeName then
+    for I := Low(BuiltInNames) to High(BuiltInNames) do
+      if SameText(Token.SourceCode, BuiltInNames[I]) then
+      begin
+        Token.SourceCode := BuiltInNames[I];
+        Break;
+      end;
+end;
+
 function TCapitalisation.IsIncludedInSettings: boolean;
 begin
   Result := FormatSettings.Caps.Enabled;
@@ -99,7 +163,11 @@ var
 begin
   Result := False;
   lcSourceToken := TSourceToken(pcNode);
-
+  if FormatSettings.Caps.Canonical then
+  begin
+    FixCanonicalCaps(lcSourceToken);
+    Exit;
+  end;
 
   if IsInsideAsm(lcSourceToken) then
   begin

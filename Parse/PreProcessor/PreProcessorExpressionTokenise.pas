@@ -95,6 +95,9 @@ end;
 function TPreProcessorExpressionTokeniser.StartsWith(const ps: string): boolean;
 begin
   Result := AnsiSameText(StrLeft(Rest, Length(ps)), ps);
+  if Result and CharIsAlpha(ps[1]) and (fiCurrentIndex + Length(ps) <= Length(fsExpr)) then
+    Result := not (CharIsAlphaNum(fsExpr[fiCurrentIndex + Length(ps)]) or
+      (fsExpr[fiCurrentIndex + Length(ps)] = '_'));
 end;
 
 procedure TPreProcessorExpressionTokeniser.Tokenise;
@@ -102,6 +105,7 @@ begin
   fcTokens.Clear;
   fiCurrentIndex := 1;
   fbHasError     := False;
+  ConsumeWhiteSpace;
 
   while fiCurrentIndex <= Length(fsExpr) do
   begin
@@ -148,10 +152,11 @@ var
 begin
   Result := False;
 
-  if CharIsAlpha(fsExpr[fiCurrentIndex]) then
+  if CharIsAlpha(fsExpr[fiCurrentIndex]) or (fsExpr[fiCurrentIndex] = '_') then
   begin
     liStart := fiCurrentIndex;
-    while CharIsAlphaNum(fsExpr[fiCurrentIndex]) do
+    while (fiCurrentIndex <= Length(fsExpr)) and
+      (CharIsAlphaNum(fsExpr[fiCurrentIndex]) or (fsExpr[fiCurrentIndex] = '_')) do
       Inc(fiCurrentIndex);
 
     Result := True;
@@ -165,7 +170,7 @@ end;
 procedure TPreProcessorExpressionTokeniser.ConsumeWhiteSpace;
 begin
   // this lexer can ignore the white space
-  while (fiCurrentIndex < Length(fsExpr)) and CharIsWhiteSpace(fsExpr[fiCurrentIndex]) do
+  while (fiCurrentIndex <= Length(fsExpr)) and CharIsWhiteSpace(fsExpr[fiCurrentIndex]) do
     Inc(fiCurrentIndex);
 end;
 

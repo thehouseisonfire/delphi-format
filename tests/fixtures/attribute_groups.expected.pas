@@ -15,7 +15,7 @@ type
 
   {$IFDEF FIRST_ATTRIBUTE}[Tag(2)]{$ENDIF}
   { Second attribute on the same declaration }
-  {$IFDEF SECOND_ATTRIBUTE}[Tag((2 +3) * 4)]{$ENDIF}
+  {$IFDEF SECOND_ATTRIBUTE}[Tag((2+3)*4)]{$ENDIF}
   [Flags([First, Second])]
   TMultiple = class end;
   TBoundary = class

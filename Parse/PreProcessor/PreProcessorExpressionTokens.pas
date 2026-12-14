@@ -46,12 +46,12 @@ type
     (eNone, eIdentifier,
     // symbols with fixed text
     eOpenBracket, eCloseBracket, eDefined, eDeclared,
-    eAnd, eOr, eNot, eTrue, eFalse);
+    eAnd, eOr, eXor, eNot, eTrue, eFalse);
 
 { used to recognise tokens - all expect identifiers have fixed text }
 const
   SYMBOL_DATA: array[eOpenBracket .. eFalse] of string =
-    ('(', ')', 'defined', 'declared', 'and', 'or', 'not', 'true', 'false');
+    ('(', ')', 'defined', 'declared', 'and', 'or', 'xor', 'not', 'true', 'false');
 
 type
 
@@ -102,10 +102,14 @@ begin
     Result := ')';
   eDefined:
     Result := 'defined';
+  eDeclared:
+    Result := 'declared';
   eAnd:
     Result := 'and';
   eOr:
     Result := 'or';
+  eXor:
+    Result := 'xor';
   eNot:
     Result := 'not';
   eTrue:

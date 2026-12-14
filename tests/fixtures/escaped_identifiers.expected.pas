@@ -21,7 +21,7 @@ type
   end;
 
 var
-  &Div: TProbe;
+  &Div  : TProbe;
   &Plain: TProbe.&Type;
 begin
   &Plain := &Div.&End(2);

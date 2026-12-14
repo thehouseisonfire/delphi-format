@@ -7,7 +7,7 @@ type
   TMap = reference to function (X: Integer): Integer;
 var
   Callback: TCallback;
-  X, Y: Integer;
+  X, Y    : Integer;
   procedure Run(Work: TCallback); overload;
   begin
     Work;

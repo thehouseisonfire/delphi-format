@@ -280,7 +280,10 @@ begin
   MoveToCommentEnd;
 
   pcToken.TokenType := ttComment;
-  pcToken.CommentStyle := eBracketStar;
+  if ForwardChar(2) = '$' then
+    pcToken.CommentStyle := eCompilerDirective
+  else
+    pcToken.CommentStyle := eBracketStar;
   pcToken.SourceCode := CurrentChars(liCommentLength);
   Consume(liCommentLength);
 
@@ -566,13 +569,12 @@ var
   Text, Name, Value: string;
   I, CodePage: Integer;
 begin
-  if pcToken.CommentStyle = eCompilerDirective then
-    Text := Copy(pcToken.SourceCode, 3, Length(pcToken.SourceCode) - 3)
-  else if (pcToken.CommentStyle = eBracketStar) and
-    (Copy(pcToken.SourceCode, 1, 3) = '(*$') then
-    Text := Copy(pcToken.SourceCode, 4, Length(pcToken.SourceCode) - 5)
-  else
+  if pcToken.CommentStyle <> eCompilerDirective then
     Exit;
+  if pcToken.SourceCode[1] = '{' then
+    Text := Copy(pcToken.SourceCode, 3, Length(pcToken.SourceCode) - 3)
+  else
+    Text := Copy(pcToken.SourceCode, 4, Length(pcToken.SourceCode) - 5);
 
   I := 1;
   while (I <= Length(Text)) and (CharIsWordChar(Text[I]) or CharIsDigit(Text[I])) do
@@ -670,122 +672,66 @@ end;
 
 function TBuildTokenList.TryNumber(const pcToken: TSourceToken): boolean;
 var
-  lbHasDecimalSep: boolean;
+  ExponentDigit: Integer;
+  SourceLength: Integer;
+  AfterDot: Char;
 begin
-  Result := False;
+  Result := CharIsDigit(Current);
+  if not Result then
+    Exit;
 
-  { recognise a number -
-   they don't start with a '.' but may contain one
+  SourceLength := 0;
+  while CharIsDigit(ForwardChar(SourceLength)) do
+    Inc(SourceLength);
 
-   a minus sign in front is considered unary operator not part of the number
-   this is bourne out by the compiler considering
-    '- 0.3' and -0.3' to be the same value
-    and -.3 is not legal at all }
-
-  { first one must be a digit }
-  if not CharIsDigit(Current) then
-    exit;
-
-  if (Current = '.') or (Current = '-') then
-    exit;
-
-  pcToken.TokenType  := ttNumber;
-  pcToken.SourceCode := Current;
-  Consume;
-  lbHasDecimalSep := False;
-
-  { concat any subsequent number chars
-    only one decimal seperator allowed
-
-    also NB that two dots can be array range, as in
-    var foo = array[1..100] of integer;
-    ie one dat = decimal
-    two dots = end of number
-  }
-  while CharIsDigit(Current) or (Current = '.') do
+  if ForwardChar(SourceLength) = '.' then
   begin
-    // have we got to the dot?
-    if (Current = '.') then
+    AfterDot := ForwardChar(SourceLength + 1);
+    // Two dots delimit a range. An identifier starts a member selector.
+    // Otherwise keep a trailing dot, which is legal in a Delphi real literal.
+    if (AfterDot <> '.') and not (CharIsAlpha(AfterDot) or
+      (AfterDot in ['_', '&']) or (Ord(AfterDot) >= 128)) then
     begin
-      if CurrentChars(2) = '..' then
-        break;
-
-      if lbHasDecimalSep then
-        // oops! a second one
-        break
-      else
-        lbHasDecimalSep := True;
-    end;
-
-    pcToken.SourceCode := pcToken.SourceCode + Current;
-    Consume;
-  end;
-
-  { scientific notation suffix, eg 3e2 = 30, 2.1e-3 = 0.0021 }
-
-  { check for a trailing 'e' }
-  if CharInSet(Current, ['e', 'E']) then
-  begin
-    // sci notation mode
-    pcToken.SourceCode := pcToken.SourceCode + Current;
-    Consume;
-
-    // can be a minus or plus here
-    if CharInSet(Current, ['-', '+']) then
-    begin
-      pcToken.SourceCode := pcToken.SourceCode + Current;
-      Consume;
-    end;
-
-    { exponent must be integer }
-    while CharIsDigit(Current) do
-    begin
-      pcToken.SourceCode := pcToken.SourceCode + Current;
-      Consume;
+      Inc(SourceLength);
+      while CharIsDigit(ForwardChar(SourceLength)) do
+        Inc(SourceLength);
     end;
   end;
 
-  Result := True;
+  if ForwardChar(SourceLength) in ['e', 'E'] then
+  begin
+    ExponentDigit := SourceLength + 1;
+    if ForwardChar(ExponentDigit) in ['+', '-'] then
+      Inc(ExponentDigit);
+    if CharIsDigit(ForwardChar(ExponentDigit)) then
+    begin
+      SourceLength := ExponentDigit + 1;
+      while CharIsDigit(ForwardChar(SourceLength)) do
+        Inc(SourceLength);
+    end;
+  end;
+
+  pcToken.TokenType := ttNumber;
+  pcToken.SourceCode := CurrentChars(SourceLength);
+  Consume(SourceLength);
 end;
 
-{ NB: do not localise '.' with DecimalSeperator
-  Delphi source code does *not* change for this }
 function TBuildTokenList.TryHexNumber(const pcToken: TSourceToken): boolean;
+const
+  HexDigits = ['0'..'9', 'A'..'F', 'a'..'f'];
 var
-  lbHasDecimalSep: boolean;
+  SourceLength: Integer;
 begin
-  Result := False;
+  Result := (Current = '$') and CharInSet(ForwardChar(1), HexDigits);
+  if not Result then
+    Exit;
+  SourceLength := 2;
+  while CharInSet(ForwardChar(SourceLength), HexDigits) do
+    Inc(SourceLength);
 
-  { starts with a $ }
-  if Current <> '$' then
-    exit;
-
-  pcToken.TokenType  := ttNumber;
-  pcToken.SourceCode := Current;
-  Consume;
-  lbHasDecimalSep := False;
-
-  { concat any subsequent number chars }
-  while CharIsHexDigitDot(Current) do
-  begin
-    // have we got to the dot?
-    if (Current = '.') then
-    begin
-      if CurrentChars(2) = '..' then
-        break;
-
-      if lbHasDecimalSep then
-        // oops! a second one
-        break
-      else
-        lbHasDecimalSep := True;
-    end;
-
-    pcToken.SourceCode := pcToken.SourceCode + Current;
-    Consume;
-  end;
-
-  Result := True;
+  pcToken.TokenType := ttNumber;
+  pcToken.SourceCode := CurrentChars(SourceLength);
+  Consume(SourceLength);
 end;
 
 { ~bk 2014.11.01 - Bin numbers are prefixed with % }

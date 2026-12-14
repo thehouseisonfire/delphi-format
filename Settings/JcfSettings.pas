@@ -126,7 +126,8 @@ type
 function FormatSettings: TFormatSettings;
 
 // create from a settings file
-function FormatSettingsFromFile(const psFileName: string): TFormatSettings;
+function FormatSettingsFromFile(const psFileName: string;
+  const pbWriteOnExit: Boolean = True): TFormatSettings;
 
 var
   JCFOptionsGroup: Integer;
@@ -480,11 +481,13 @@ begin
   Result := mcFormatSettings;
 end;
 
-function FormatSettingsFromFile(const psFileName: string): TFormatSettings;
+function FormatSettingsFromFile(const psFileName: string;
+  const pbWriteOnExit: Boolean): TFormatSettings;
 begin
   if mcFormatSettings = nil then
     mcFormatSettings := TFormatSettings.Create(false);
 
+  mcFormatSettings.WriteOnExit := pbWriteOnExit;
   mcFormatSettings.ReadFromFile(psFileName, true);
   Result := mcFormatSettings;
 end;

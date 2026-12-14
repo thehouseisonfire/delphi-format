@@ -12,7 +12,7 @@ type
     FOther: Integer;
     property Other: Integer read FOther;
     class var
-    FFirst: Integer;
+    FFirst : Integer;
     FSecond: Integer;
     class property First: Integer read FFirst;
   public

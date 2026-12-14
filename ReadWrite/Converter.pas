@@ -40,15 +40,22 @@ uses
   { delphi } SysUtils, //Controls, Forms,
   { local } ConvertTypes, ParseTreeNode,
   BuildTokenList,
-  BuildParseTree, BaseVisitor;
+  BuildParseTree, BaseVisitor, SourceToken, SourceTokenList;
 
 type
+  TConditionalRegion = record
+    FirstToken, LastToken: TSourceToken;
+    Text: string;
+  end;
 
   TConverter = class(TObject)
   private
     { the strings for the in and out code }
     fsInputCode, fsOutputCode: String;
     fsFileName: String;
+    FConditionalRegions: array of TConditionalRegion;
+    FRegionIndex: Integer;
+    FInsideConditional: Boolean;
 
     { classes to lex and parse the source }
     fcTokeniser:      TBuildTokenList;
@@ -70,6 +77,7 @@ type
     leOldCursor: TCursor;
     {$ENDIF}
 
+    procedure CaptureUnselectedRegions(const TokenList: TSourceTokenList);
     function GetOnStatusMessage: TStatusMessageProc;
     procedure SetOnStatusMessage(const Value: TStatusMessageProc);
 
@@ -112,7 +120,7 @@ implementation
 uses
   AllProcesses,
   JcfSettings, JcfStringUtils, ParseError, PreProcessorParseTree,
-  SourceToken, SourceTokenList, TreeWalker, VisitSetNesting, VisitSetXY;
+  Tokens, TreeWalker, VisitSetNesting, VisitSetXY;
 
 
 function StrInsert(const psSub, psMain: String; const piPos: Integer): String;
@@ -162,6 +170,9 @@ begin
   fsOutputCode := '';
   fiTokenCount := 0;
   lcTokenList := nil;
+  SetLength(FConditionalRegions, 0);
+  FRegionIndex := 0;
+  FInsideConditional := False;
   {$IFNDEF COMMAND_LINE}
   leOldCursor := Screen.Cursor;
   try { finally normal cursor }
@@ -179,7 +190,10 @@ begin
         lcTokenList.SetXYPositions(fcTokeniser.PreserveLineBreaks);
 
         if FormatSettings.PreProcessor.Enabled then
-          RemoveConditionalCompilation(lcTokenList);
+          SelectConditionalBranches(lcTokenList)
+        else if FormatSettings.FileSettings.PreserveFileFormat and
+          FormatSettings.Returns.PreserveLineBreaks and not FormatSettings.Obfuscate.Enabled then
+          CaptureUnselectedRegions(lcTokenList);
 
         fcBuildParseTree.TokenList := lcTokenList;
         fcBuildParseTree.BuildParseTree;
@@ -194,6 +208,8 @@ begin
           ApplyProcesses;
 
         CollectOutput(fcBuildParseTree.Root);
+        if FInsideConditional or (FRegionIndex <> Length(FConditionalRegions)) then
+          raise Exception.Create('Conditional region moved during formatting');
         if fcTokeniser.ReadCodePageDirective and
           (fcTokeniser.EffectiveCodePage = Utf8CodePage) and not IsValidUtf8(fsOutputCode) then
           raise Exception.Create('Formatting produced invalid UTF-8');
@@ -205,6 +221,7 @@ begin
         end;
       end;
     finally
+      SetLength(FConditionalRegions, 0);
       fcBuildParseTree.TokenList := nil;
       fcBuildParseTree.Clear;
       if lcTokenList <> nil then
@@ -278,19 +295,87 @@ begin
   Result := fcBuildParseTree.Root;
 end;
 
+procedure TConverter.CaptureUnselectedRegions(const TokenList: TSourceTokenList);
+var
+  I, Depth, Offset, StartOffset, Region: Integer;
+  Token, First: TSourceToken;
+begin
+  Depth := 0;
+  Offset := 1;
+  StartOffset := 0;
+  First := nil;
+  for I := 0 to TokenList.Count - 1 do
+  begin
+    Token := TokenList.SourceTokens[I];
+    if Token.CommentStyle = eCompilerDirective then
+    begin
+      Token.GeneratePreProcessorData;
+      case Token.PreprocessorSymbol of
+        ppIfDef, ppIfNotDef, ppIfOpt, ppIfExpr:
+          begin
+            if Depth = 0 then
+            begin
+              StartOffset := Offset;
+              First := Token;
+            end;
+            Inc(Depth);
+          end;
+        ppEndIf, ppIfEnd:
+          begin
+            if Depth = 0 then
+              raise TEParseError.Create('Unexpected conditional compilation terminator', Token);
+            Dec(Depth);
+            if Depth = 0 then
+            begin
+              Region := Length(FConditionalRegions);
+              SetLength(FConditionalRegions, Region + 1);
+              FConditionalRegions[Region].FirstToken := First;
+              FConditionalRegions[Region].LastToken := Token;
+              FConditionalRegions[Region].Text := Copy(InputCode, StartOffset,
+                Offset - StartOffset + Length(Token.SourceCode));
+            end;
+          end;
+        ppElse, ppElseIf:
+          if Depth = 0 then
+            raise TEParseError.Create('Conditional compilation alternative outside a branch', Token);
+      end;
+    end;
+    Inc(Offset, Length(Token.SourceCode));
+  end;
+  if Depth <> 0 then
+    raise TEParseError.Create('Missing conditional compilation terminator', First);
+end;
+
 procedure TConverter.CollectOutput(const pcRoot: TParseTreeNode);
 var
-  liLoop: Integer;
+  I: Integer;
 begin
   Assert(pcRoot <> nil);
-
-  // is it a leaf with source?
-  if (pcRoot is TSourceToken) then
-    fsOutputCode := fsOutputCode + TSourceToken(pcRoot).SourceCode
+  if pcRoot is TSourceToken then
+  begin
+    if FRegionIndex < Length(FConditionalRegions) then
+      with FConditionalRegions[FRegionIndex] do
+      begin
+        if pcRoot = FirstToken then
+        begin
+          fsOutputCode := fsOutputCode + Text;
+          FInsideConditional := True;
+        end;
+        if FInsideConditional then
+        begin
+          if pcRoot = LastToken then
+          begin
+            FInsideConditional := False;
+            Inc(FRegionIndex);
+          end;
+          Exit;
+        end;
+      end;
+    fsOutputCode := fsOutputCode + TSourceToken(pcRoot).SourceCode;
+  end
   else
-    for liLoop := 0 to pcRoot.ChildNodeCount - 1 do
-      CollectOutput(pcRoot.ChildNodes[liLoop])// recurse, write out all child nodes
-  ;
+    for I := 0 to pcRoot.ChildNodeCount - 1 do
+      CollectOutput(pcRoot.ChildNodes[I]);
 end;
 
 function TConverter.GetOnStatusMessage: TStatusMessageProc;
